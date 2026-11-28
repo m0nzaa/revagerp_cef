@@ -8,176 +8,167 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --navy:   #0f2645;
-  --blue:   #1e4d8c;
-  --mid:    #2e6dc4;
-  --accent: #d4a843;
-  --muted:  #6b82a0;
-  --error:  #c0392b;
-  --border: #c2d0e3;
-  --r:      11px;
+  --ink:      #241f1a;
+  --paper:    #f6efdf;
+  --paper-2:  #efe5cd;
+  --line:     #b9a876;
+  --accent:   #8a1f1f;
+  --accent-2: #b8862f;
+  --muted:    #70654f;
+  --error:    #8a1f1f;
+  --field:    #efe6d0;
+}
+
+@keyframes cardRise {
+  from { opacity:0; transform: translateY(10px); }
+  to   { opacity:1; transform: translateY(0); }
 }
 
 html, body {
   width: 100%; height: 100%;
-  font-family: -apple-system, 'Segoe UI', Arial, sans-serif;
+  font-family: Georgia, 'Times New Roman', serif;
   background: transparent;
   overflow: hidden;
   user-select: none;
-  -webkit-font-smoothing: antialiased;
 }
 
-/* ── Overlay ── */
 #overlay {
   position: fixed; inset: 0;
   background: transparent;
   display: flex; align-items: center; justify-content: center;
 }
-@keyframes fadeIn { from{opacity:0} to{opacity:1} }
-#overlay { animation: fadeIn 200ms ease both; }
 
-/* ── Card ── */
-@keyframes cardIn {
-  from { opacity:0; transform:translateY(16px) scale(.98); }
-  to   { opacity:1; transform:translateY(0)    scale(1);   }
-}
 .card {
-  background: #fff;
-  border-radius: 16px;
-  box-shadow: 0 8px 28px rgba(15,38,69,.24), 0 2px 6px rgba(15,38,69,.1);
-  width: 460px;
+  background:
+    radial-gradient(ellipse at top left, rgba(255,255,255,.35), transparent 55%),
+    repeating-linear-gradient(0deg, rgba(185,168,118,.05) 0px, rgba(185,168,118,.05) 1px, transparent 1px, transparent 3px),
+    var(--paper);
+  border: 1px solid var(--line);
+  outline: 1px solid var(--paper);
+  outline-offset: -5px;
+  width: 440px;
   max-width: calc(100vw - 20px);
   overflow: hidden;
-  animation: cardIn 240ms cubic-bezier(.22,.68,0,1.1) both;
-  will-change: transform;
+  box-shadow: 0 10px 30px rgba(36,31,26,.35), 0 2px 6px rgba(36,31,26,.18);
+  animation: cardRise 240ms ease both;
+  position: relative;
 }
+.card::before {
+  /* водяной герб на фоне всей карточки */
+  content: '⛨';
+  position: absolute; right: -18px; bottom: -34px;
+  font-size: 180px; line-height: 1;
+  color: var(--ink); opacity: .035;
+  pointer-events: none; z-index: 0;
+  transform: rotate(-6deg);
+}
+.hd, .body { position: relative; z-index: 1; }
 
 /* ── Header ── */
 .hd {
-  background: linear-gradient(135deg, #0f2645 0%, #1e4d8c 100%);
-  padding: 22px 26px 18px;
-  position: relative; overflow: hidden;
+  border-bottom: 3px double var(--ink);
+  padding: 16px 24px 12px;
+  position: relative;
+  background: linear-gradient(180deg, rgba(184,134,47,.1), transparent 70%);
 }
-.hd::before {
-  content:''; position:absolute; top:-34px; right:-34px;
-  width:130px; height:130px;
-  border:2px solid rgba(255,255,255,.07); border-radius:50%;
-  pointer-events:none;
-}
-.hd-top {
-  display:flex; align-items:center; gap:11px;
-  margin-bottom:16px;
-}
-.hd-icon {
-  width:42px; height:42px; border-radius:9px;
-  background:rgba(255,255,255,.1);
-  border:1px solid rgba(255,255,255,.14);
+.hd-top { display:flex; align-items:center; gap: 10px; }
+.hd-emblem {
+  width: 30px; height: 30px; flex-shrink: 0;
+  border: 1.5px solid var(--accent-2);
+  border-radius: 50%;
   display:flex; align-items:center; justify-content:center;
-  flex-shrink:0;
+  color: var(--accent-2); font-size: 15px;
+  background: var(--paper);
 }
-.hd-icon svg { width:22px; height:22px; }
-.hd-text h2  { font-size:15px; font-weight:700; color:#fff; }
-.hd-text p   { font-size:11px; color:rgba(255,255,255,.5); margin-top:2px; }
+.hd-top h2 {
+  font-size: 15px; font-weight: 700; letter-spacing: .03em;
+  color: var(--ink); text-transform: uppercase;
+}
+.hd-top p { font-size: 10px; color: var(--muted); margin-top: 2px; font-style: italic; }
 
 .x-btn {
-  position:absolute; top:12px; right:12px;
-  width:26px; height:26px;
-  background:rgba(255,255,255,.08); border:none; border-radius:6px;
-  color:rgba(255,255,255,.6); cursor:pointer;
+  position:absolute; top:12px; right:14px;
+  width:20px; height:20px;
+  background:none; border:1px solid var(--line); border-radius:0;
+  color:var(--ink); cursor:pointer;
   display:flex; align-items:center; justify-content:center;
-  transition:background 130ms;
+  font-size: 13px; line-height: 1;
+  transition: background 120ms, transform 120ms;
 }
-.x-btn:hover { background:rgba(255,255,255,.18); color:#fff; }
+.x-btn:hover { background:var(--field); transform: rotate(90deg); }
 
-/* ── Progress ── */
-.prog { display:flex; align-items:center; }
-.dot {
-  width:25px; height:25px; border-radius:50%;
-  background:rgba(255,255,255,.12);
-  border:2px solid rgba(255,255,255,.2);
-  display:flex; align-items:center; justify-content:center;
-  font-size:10px; font-weight:700; color:rgba(255,255,255,.4);
-  flex-shrink:0; position:relative; z-index:1;
-  transition:background 200ms, border-color 200ms, color 200ms;
+.serial {
+  position:absolute; top:14px; right:42px;
+  font-size: 8px; letter-spacing:.06em; color: var(--muted);
+  font-family: 'Courier New', monospace;
 }
-.dot.active {
-  background:var(--accent); border-color:var(--accent);
-  color:#0f2645; box-shadow:0 0 0 3px rgba(212,168,67,.28);
+
+/* ── Step indicator: просто текст + прогресс-черта ── */
+.stepline {
+  margin-top: 12px;
+  font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted);
+  display: flex; align-items:center; gap: 8px;
 }
-.dot.done {
-  background:rgba(255,255,255,.8); border-color:rgba(255,255,255,.8);
-  color:var(--blue);
+.stepline b { color: var(--accent); }
+.stepbar {
+  flex:1; height: 2px; background: var(--field);
+  position: relative; overflow:hidden;
 }
-.dot.done::after { content:'✓'; font-size:11px; }
-.dot.done span   { display:none; }
-.line {
-  flex:1; height:2px;
-  background:rgba(255,255,255,.13); overflow:hidden;
-}
-.line-fill {
-  height:100%; background:rgba(255,255,255,.5);
-  width:0%;
-  /* width-transition — не GPU, но разумная длина и нечастая смена */
-  transition:width 260ms ease;
+.stepbar i {
+  position:absolute; left:0; top:0; bottom:0;
+  width: 25%; background: var(--accent-2);
+  transition: width 260ms ease;
 }
 
 /* ── Body ── */
-.body { padding:22px 26px 26px; }
+.body { padding:20px 24px 22px; }
 
-/*
-  НАДЁЖНЫЙ ПОДХОД ДЛЯ СТАРОГО CEF/CHROMIUM:
-  display:none / display:block — гарантирует что невидимые шаги
-  реально не существуют в layout. Плавность — через @keyframes
-  на animation, которая стартует при добавлении класса .vis.
-*/
-@keyframes stepIn {
-  from { opacity:0; transform:translateX(14px); }
-  to   { opacity:1; transform:translateX(0); }
-}
 .step { display:none; }
-.step.vis {
-  display:block;
-  animation: stepIn 180ms ease both;
-  /* will-change подсказывает браузеру заранее создать слой */
-  will-change: opacity, transform;
-}
+.step.vis { display:block; }
 
 .lbl {
   font-size:10px; font-weight:700;
-  text-transform:uppercase; letter-spacing:.07em;
-  color:var(--muted); margin-bottom:5px;
+  text-transform:uppercase; letter-spacing:.08em;
+  color:var(--muted); margin-bottom:4px;
 }
 .ttl {
-  font-size:18px; font-weight:700;
-  color:var(--navy); margin-bottom:5px;
+  font-size:17px; font-weight:700;
+  color:var(--ink); margin-bottom:6px;
 }
 .dsc {
   font-size:12px; color:var(--muted);
-  line-height:1.5; margin-bottom:18px;
+  line-height:1.5; margin-bottom:16px;
 }
 
-/* ── Badge ── */
-.badge {
-  display:inline-flex; align-items:center; gap:6px;
-  background:#fdf5e0; border:1px solid #e3c87a;
-  border-radius:7px; padding:6px 11px;
-  font-size:12px; font-weight:700; color:#7a5c10;
-  margin-bottom:18px;
+/* ── Fee notice ── */
+.fee {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent-2);
+  padding: 9px 12px;
+  font-size:12px; color: var(--ink);
+  margin-bottom:16px;
+  background: linear-gradient(90deg, rgba(184,134,47,.1), transparent);
+  display:flex; align-items:center; justify-content:space-between;
 }
+.fee strong { color: var(--accent); font-size: 14px; }
 
 /* ── Gender ── */
-.g-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-bottom:18px; }
+.g-grid { display:grid; grid-template-columns:1fr 1fr; gap:0; margin-bottom:16px; border: 1px solid var(--line); }
 .g-opt {
-  border:2px solid var(--border); border-radius:var(--r);
   padding:13px 8px; cursor:pointer;
-  display:flex; flex-direction:column; align-items:center; gap:7px;
-  background:#f5f8fd;
-  transition:border-color 130ms, background 130ms;
+  text-align: center;
+  font-size:12px; font-weight:700; color: var(--ink);
+  border-right: 1px solid var(--line);
+  transition: background 140ms, color 140ms;
+  position: relative;
 }
-.g-opt:hover    { border-color:var(--mid); background:#eaf2fb; }
-.g-opt.sel      { border-color:var(--mid); background:#e4eefa; }
-.g-ico          { font-size:24px; line-height:1; }
-.g-lbl          { font-size:12px; font-weight:700; color:var(--navy); }
+.g-opt:last-child { border-right: none; }
+.g-opt:hover { background: var(--field); }
+.g-opt.sel { background: var(--accent); color: var(--paper); }
+.g-opt.sel::after {
+  content:'✓'; margin-left:6px; font-size:11px;
+}
 
 /* ── Input ── */
 .f-lbl {
@@ -186,101 +177,124 @@ html, body {
   text-transform:uppercase; letter-spacing:.05em;
 }
 input[type=number] {
-  width:100%; padding:11px 13px;
-  border:2px solid var(--border); border-radius:var(--r);
-  font-size:14px; font-weight:500; color:var(--navy);
-  background:#f5f8fd; outline:none; font-family:inherit;
-  transition:border-color 130ms, background 130ms;
+  width:100%; padding:11px 12px;
+  border:1px solid var(--line); border-radius:0;
+  font-size:15px; color:var(--ink);
+  background:var(--field); outline:none; font-family:inherit;
   -moz-appearance:textfield;
+  transition: border-color 140ms, box-shadow 140ms;
 }
 input[type=number]::-webkit-inner-spin-button,
 input[type=number]::-webkit-outer-spin-button { -webkit-appearance:none; }
-input:focus { border-color:var(--mid); background:#fff; }
-input.err   { border-color:var(--error); }
-.f-hint  { font-size:11px; color:var(--muted); margin-top:4px; }
-.f-err   { font-size:11px; color:var(--error); margin-top:4px; display:none; }
+input:focus { border-color:var(--accent-2); background:var(--paper); box-shadow: 0 0 0 3px rgba(184,134,47,.15); }
+input.err   { border-color:var(--error); box-shadow: 0 0 0 3px rgba(138,31,31,.12); }
+.f-hint  { font-size:11px; color:var(--muted); margin-top:5px; }
+.f-err   { font-size:11px; color:var(--error); margin-top:5px; display:none; }
 .f-err.show { display:block; }
 
 /* ── Cities ── */
-.c-list { display:flex; flex-direction:column; gap:6px; margin-bottom:18px; }
+.c-list { display:flex; flex-direction:column; margin-bottom:16px; border: 1px solid var(--line); }
 .c-opt {
-  border:2px solid var(--border); border-radius:var(--r);
-  padding:10px 13px; cursor:pointer;
+  padding:11px 13px; cursor:pointer;
   display:flex; align-items:center; gap:10px;
-  background:#f5f8fd;
-  transition:border-color 130ms, background 130ms;
+  border-bottom: 1px solid var(--line);
+  font-size:13px; color: var(--ink);
+  transition: background 120ms;
 }
-.c-opt:hover  { border-color:var(--mid); background:#eaf2fb; }
-.c-opt.sel    { border-color:var(--mid); background:#e4eefa; }
+.c-opt:last-child { border-bottom: none; }
+.c-opt:hover { background: rgba(184,134,47,.08); }
+.c-opt.sel { background: linear-gradient(90deg, rgba(138,31,31,.08), transparent); font-weight: 700; color: var(--accent); }
 .c-radio {
-  width:16px; height:16px; border-radius:50%;
-  border:2px solid var(--border);
-  display:flex; align-items:center; justify-content:center;
-  flex-shrink:0; transition:border-color 130ms;
+  width:13px; height:13px; border-radius:50%;
+  border:1.5px solid var(--ink);
+  flex-shrink:0; position: relative;
+  transition: border-color 120ms;
 }
-.c-opt.sel .c-radio { border-color:var(--mid); }
-.c-radio::after {
-  content:''; width:6px; height:6px; border-radius:50%;
-  background:var(--mid);
-  transform:scale(0); transition:transform 120ms ease;
+.c-opt.sel .c-radio { border-color: var(--accent); }
+.c-opt.sel .c-radio::after {
+  content:''; position:absolute; inset: 2.5px; border-radius:50%;
+  background:var(--accent);
 }
-.c-opt.sel .c-radio::after { transform:scale(1); }
-.c-nm { font-size:13px; font-weight:600; color:var(--navy); }
 
 /* ── Confirm ── */
 .cf-list {
-  background:#f1f6ff; border:1px solid var(--border);
-  border-radius:var(--r); overflow:hidden; margin-bottom:18px;
+  border: 1px solid var(--line);
+  margin-bottom:16px;
+  background: linear-gradient(180deg, rgba(255,255,255,.4), transparent);
 }
 .cf-row {
   display:flex; justify-content:space-between; align-items:center;
-  padding:10px 13px; border-bottom:1px solid var(--border);
+  padding:10px 13px; border-bottom:1px dashed var(--line);
   font-size:13px;
 }
 .cf-row:last-child { border-bottom:none; }
-.cf-k { color:var(--muted); font-size:12px; }
-.cf-v { color:var(--navy);  font-weight:700; }
+.cf-k { color:var(--muted); font-size:11px; text-transform: uppercase; letter-spacing: .04em; }
+.cf-v { color:var(--ink);  font-weight:700; }
 
 /* ── Success ── */
-.suc { text-align:center; padding:6px 0; }
-@keyframes popIn {
-  from { transform:scale(.2); opacity:0; }
-  to   { transform:scale(1);  opacity:1; }
+.suc { text-align:center; padding:10px 0 4px; }
+
+@keyframes stampHit {
+  0%   { transform: scale(2.4) rotate(-8deg); opacity: 0; }
+  55%  { transform: scale(.92) rotate(-8deg); opacity: 1; }
+  75%  { transform: scale(1.05) rotate(-8deg); }
+  100% { transform: scale(1) rotate(-8deg); opacity: 1; }
 }
-.suc-icon {
-  width:64px; height:64px; border-radius:50%;
-  background:linear-gradient(135deg,#1a7a4a,#27ae60);
+.suc-stamp {
+  width:72px; height:72px; border-radius:50%;
+  border: 3px solid var(--accent);
   margin:0 auto 14px;
   display:flex; align-items:center; justify-content:center;
-  box-shadow:0 5px 18px rgba(26,122,74,.3);
-  animation:popIn 300ms cubic-bezier(.34,1.56,.64,1) both;
-  will-change:transform;
+  color: var(--accent);
+  transform: rotate(-8deg);
+  animation: stampHit 420ms cubic-bezier(.3,.9,.4,1) both;
+  position: relative;
+  box-shadow: inset 0 0 0 3px rgba(138,31,31,.08);
 }
-.suc-icon svg  { width:30px; height:30px; color:#fff; }
-.suc-title     { font-size:19px; font-weight:700; color:var(--navy); margin-bottom:6px; }
-.suc-desc      { font-size:12px; color:var(--muted); line-height:1.55; }
+.suc-stamp::before {
+  content:''; position:absolute; inset: 6px;
+  border: 1px solid var(--accent); border-radius: 50%;
+  opacity: .5;
+}
+.suc-stamp svg { width:30px; height:30px; }
+
+@keyframes textRise {
+  from { opacity:0; transform: translateY(6px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+.suc-title {
+  font-size:18px; font-weight:700; color:var(--ink); margin-bottom:6px;
+  animation: textRise 260ms ease 200ms both;
+}
+.suc-desc {
+  font-size:12px; color:var(--muted); line-height:1.55;
+  animation: textRise 260ms ease 280ms both;
+}
+.suc-serial {
+  margin-top: 14px; padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  font-family: 'Courier New', monospace;
+  font-size: 10px; color: var(--muted); letter-spacing: .04em;
+  animation: textRise 260ms ease 360ms both;
+}
 
 /* ── Buttons ── */
-.btn-row { display:flex; gap:8px; margin-top:18px; }
+.btn-row { display:flex; gap:0; margin-top:18px; border: 1px solid var(--ink); }
 .btn {
-  flex:1; padding:12px; border:none; border-radius:var(--r);
-  font-size:13px; font-weight:700; cursor:pointer; font-family:inherit;
-  transition:opacity 120ms, transform 100ms;
-  will-change:transform;
+  flex:1; padding:12px; border:none; border-radius:0;
+  font-size:12px; font-weight:700; cursor:pointer; font-family:inherit;
+  text-transform: uppercase; letter-spacing: .04em;
+  background: var(--paper); color: var(--ink);
+  transition: background 120ms, transform 90ms;
 }
-.btn:active  { transform:scale(.97); }
-.btn-p {
-  background:linear-gradient(135deg,#1e4d8c,#2e6dc4);
-  color:#fff; box-shadow:0 3px 10px rgba(30,77,140,.28);
-}
-.btn-p:hover { opacity:.9; }
-.btn-s { background:#e8eef8; color:var(--navy); }
-.btn-s:hover { background:#dae3f2; }
-.btn-ok {
-  background:linear-gradient(135deg,#1a7a4a,#27ae60);
-  color:#fff; flex:1; box-shadow:0 3px 10px rgba(26,122,74,.26);
-}
-.btn-ok:hover { opacity:.9; }
+.btn + .btn { border-left: 1px solid var(--ink); }
+.btn:hover { background: var(--field); }
+.btn:active { transform: scale(.98); }
+.btn-p { background: var(--accent); color: var(--paper); }
+.btn-p:hover { background: #6e1818; }
+.btn-ok { background: var(--accent); color: var(--paper); flex:1; }
+.btn-ok:hover { background: #6e1818; }
+.btn:disabled { opacity:.6; cursor:default; transform:none; }
 </style>
 </head>
 <body>
@@ -290,33 +304,18 @@ input.err   { border-color:var(--error); }
 
   <!-- Header -->
   <div class="hd">
-    <button class="x-btn" onclick="closePanel()">
-      <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-        <path d="M18 6L6 18M6 6l12 12"/>
-      </svg>
-    </button>
+    <div class="serial" id="serial">БЛАНК № 000000</div>
+    <button class="x-btn" onclick="closePanel()">✕</button>
     <div class="hd-top">
-      <div class="hd-icon">
-        <svg fill="none" stroke="white" stroke-width="1.8" viewBox="0 0 24 24">
-          <rect x="3" y="2" width="18" height="20" rx="2"/>
-          <circle cx="12" cy="10" r="3"/>
-          <path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/>
-          <line x1="7" y1="5" x2="12" y2="5"/>
-        </svg>
-      </div>
-      <div class="hd-text">
-        <h2>Паспортный центр</h2>
-        <p>Официальный документ гражданина</p>
+      <div class="hd-emblem">⛨</div>
+      <div>
+        <h2>Паспортный стол</h2>
+        <p>Оформление удостоверения личности гражданина</p>
       </div>
     </div>
-    <div class="prog">
-      <div class="dot active" id="dot1"><span>1</span></div>
-      <div class="line"><div class="line-fill" id="fill1"></div></div>
-      <div class="dot" id="dot2"><span>2</span></div>
-      <div class="line"><div class="line-fill" id="fill2"></div></div>
-      <div class="dot" id="dot3"><span>3</span></div>
-      <div class="line"><div class="line-fill" id="fill3"></div></div>
-      <div class="dot" id="dot4"><span>4</span></div>
+    <div class="stepline">
+      Шаг <b id="stepNum">1</b> из 4
+      <div class="stepbar"><i id="stepFill"></i></div>
     </div>
   </div>
 
@@ -325,45 +324,34 @@ input.err   { border-color:var(--error); }
 
     <!-- S1 -->
     <div class="step vis" id="s1">
-      <div class="lbl">Шаг 1 из 4</div>
+      <div class="lbl">Начало оформления</div>
       <div class="ttl">Оформление паспорта</div>
       <div class="dsc">Паспорт подтверждает вашу личность и открывает доступ к государственным услугам.</div>
-      <div class="badge">
-        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
-        </svg>
-        Стоимость: <strong>500 руб.</strong>
-      </div>
+      <div class="fee">Госпошлина за оформление: <strong>500 руб.</strong></div>
       <div class="btn-row">
-        <button class="btn btn-s" onclick="closePanel()">Отмена</button>
-        <button class="btn btn-p" onclick="go(2)">Продолжить →</button>
+        <button class="btn" onclick="closePanel()">Отмена</button>
+        <button class="btn btn-p" onclick="go(2)">Продолжить</button>
       </div>
     </div>
 
     <!-- S2 -->
     <div class="step" id="s2">
-      <div class="lbl">Шаг 2 из 4</div>
+      <div class="lbl">Личные данные</div>
       <div class="ttl">Укажите пол</div>
       <div class="dsc">Выберите пол для внесения в паспортные данные.</div>
       <div class="g-grid">
-        <div class="g-opt sel" id="gM" onclick="pickGender(0)">
-          <span class="g-ico">👨</span>
-          <span class="g-lbl">Мужской</span>
-        </div>
-        <div class="g-opt" id="gF" onclick="pickGender(1)">
-          <span class="g-ico">👩</span>
-          <span class="g-lbl">Женский</span>
-        </div>
+        <div class="g-opt sel" id="gM" onclick="pickGender(0)">Мужской</div>
+        <div class="g-opt" id="gF" onclick="pickGender(1)">Женский</div>
       </div>
       <div class="btn-row">
-        <button class="btn btn-s" onclick="go(1)">← Назад</button>
-        <button class="btn btn-p" onclick="go(3)">Далее →</button>
+        <button class="btn" onclick="go(1)">Назад</button>
+        <button class="btn btn-p" onclick="go(3)">Далее</button>
       </div>
     </div>
 
     <!-- S3 -->
     <div class="step" id="s3">
-      <div class="lbl">Шаг 3 из 4</div>
+      <div class="lbl">Личные данные</div>
       <div class="ttl">Возраст</div>
       <div class="dsc">Введите возраст. Паспорт выдаётся с 16 лет.</div>
       <label class="f-lbl" for="ageIn">Возраст (лет)</label>
@@ -371,35 +359,35 @@ input.err   { border-color:var(--error); }
       <div class="f-hint">От 16 до 99 лет</div>
       <div class="f-err" id="ageErr">Введите корректный возраст (16–99 лет)</div>
       <div class="btn-row">
-        <button class="btn btn-s" onclick="go(2)">← Назад</button>
-        <button class="btn btn-p" onclick="checkAge()">Далее →</button>
+        <button class="btn" onclick="go(2)">Назад</button>
+        <button class="btn btn-p" onclick="checkAge()">Далее</button>
       </div>
     </div>
 
     <!-- S4 -->
     <div class="step" id="s4">
-      <div class="lbl">Шаг 4 из 4</div>
+      <div class="lbl">Личные данные</div>
       <div class="ttl">Город рождения</div>
       <div class="dsc">Выберите город для указания в паспорте.</div>
       <div class="c-list">
-        <div class="c-opt sel" id="c0" onclick="pickCity(0)"><div class="c-radio"></div><span class="c-nm">Арзамас</span></div>
-        <div class="c-opt"     id="c1" onclick="pickCity(1)"><div class="c-radio"></div><span class="c-nm">пгт. Батырево</span></div>
-        <div class="c-opt"     id="c2" onclick="pickCity(2)"><div class="c-radio"></div><span class="c-nm">Лыткарено</span></div>
-        <div class="c-opt"     id="c3" onclick="pickCity(3)"><div class="c-radio"></div><span class="c-nm">Южный берег</span></div>
-        <div class="c-opt"     id="c4" onclick="pickCity(4)"><div class="c-radio"></div><span class="c-nm">🇺🇸 Я из США</span></div>
+        <div class="c-opt sel" id="c0" onclick="pickCity(0)"><div class="c-radio"></div><span>Арзамас</span></div>
+        <div class="c-opt"     id="c1" onclick="pickCity(1)"><div class="c-radio"></div><span>пгт. Батырево</span></div>
+        <div class="c-opt"     id="c2" onclick="pickCity(2)"><div class="c-radio"></div><span>Лыткарено</span></div>
+        <div class="c-opt"     id="c3" onclick="pickCity(3)"><div class="c-radio"></div><span>Южный берег</span></div>
+        <div class="c-opt"     id="c4" onclick="pickCity(4)"><div class="c-radio"></div><span>Я из США</span></div>
       </div>
       <div class="btn-row">
-        <button class="btn btn-s" onclick="go(3)">← Назад</button>
-        <button class="btn btn-p" onclick="showConfirm()">Подтвердить →</button>
+        <button class="btn" onclick="go(3)">Назад</button>
+        <button class="btn btn-p" onclick="showConfirm()">Подтвердить</button>
       </div>
     </div>
 
     <!-- Confirm -->
     <div class="step" id="sC">
-      <div class="lbl">Проверьте данные</div>
+      <div class="lbl">Проверка данных</div>
       <div class="ttl">Всё верно?</div>
       <div class="dsc">После подтверждения паспорт будет выдан, средства спишутся.</div>
-      <div id="cfErr" style="display:none; margin-bottom:14px; padding:10px 14px; border-radius:8px; background:#fdecea; border:1px solid var(--error); color:var(--error); font-size:14px; font-weight:600;"></div>
+      <div id="cfErr" style="display:none; margin-bottom:14px; padding:9px 13px; border:1px solid var(--error); border-left: 3px solid var(--error); background:var(--field); color:var(--error); font-size:13px; font-weight:700;"></div>
       <div class="cf-list">
         <div class="cf-row"><span class="cf-k">Имя</span>    <span class="cf-v" id="cfN">—</span></div>
         <div class="cf-row"><span class="cf-k">Пол</span>    <span class="cf-v" id="cfG">—</span></div>
@@ -411,7 +399,7 @@ input.err   { border-color:var(--error); }
         </div>
       </div>
       <div class="btn-row">
-        <button class="btn btn-s" onclick="go(4)">← Изменить</button>
+        <button class="btn" onclick="go(4)">Изменить</button>
         <button class="btn btn-p" onclick="issue()">Оформить паспорт</button>
       </div>
     </div>
@@ -419,16 +407,14 @@ input.err   { border-color:var(--error); }
     <!-- Success -->
     <div class="step" id="sS">
       <div class="suc">
-        <div class="suc-icon">
+        <div class="suc-stamp">
           <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <polyline points="20 6 9 17 4 12"/>
           </svg>
         </div>
         <div class="suc-title">Паспорт выдан!</div>
         <div class="suc-desc">Документ оформлен и внесён в реестр граждан.<br>Добро пожаловать!</div>
-      </div>
-      <div class="btn-row" style="margin-top:20px">
-        <button class="btn btn-ok" onclick="closePanel()">Отлично, спасибо!</button>
+        <div class="suc-serial" id="sucSerial">СЕРИЯ RP № 000000 · ВЫДАН СЕГОДНЯ</div>
       </div>
     </div>
 
@@ -446,44 +432,34 @@ const GENDERS = ['Мужской','Женский'];
 
 // DOM-кэш
 const $ = id => document.getElementById(id);
-const STEPS = ['s1','s2','s3','s4','sC','sS'];
+const STEP_NUM = {s1:1, s2:2, s3:3, s4:4, sC:4};
+
+// Номер бланка — для ощущения "настоящего" документа
+function randSerial() {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
 
 // ── Навигация ────────────────────────────
-// Текущий шаг
 let cur = 's1';
 
 function showStep(id) {
-  // Скрываем текущий — просто убираем vis
   const old = $(cur);
-  if (old) old.className = 'step';   // display:none
+  if (old) old.className = 'step';
 
-  // Показываем новый — добавляем vis, animation сработает сама
   const next = $(id);
   if (!next) return;
-  next.className = 'step vis';        // display:block + @keyframes stepIn
+  next.className = 'step vis';
   cur = id;
+
+  if (STEP_NUM[id]) {
+    $('stepNum').textContent = STEP_NUM[id];
+    $('stepFill').style.width = (STEP_NUM[id] / 4 * 100) + '%';
+  }
 }
 
-// Маппинг числа → id шага
 function go(n) {
   const map = {1:'s1',2:'s2',3:'s3',4:'s4'};
-  if (map[n]) {
-    showStep(map[n]);
-    updProg(n);
-  }
-}
-
-// ── Progress ─────────────────────────────
-function updProg(n) {
-  for (let i = 1; i <= 4; i++) {
-    const d = $('dot'+i);
-    d.className = 'dot';
-    if (i < n)  d.classList.add('done');
-    if (i === n) d.classList.add('active');
-  }
-  for (let i = 1; i <= 3; i++) {
-    $('fill'+i).style.width = (i < n ? '100' : '0') + '%';
-  }
+  if (map[n]) showStep(map[n]);
 }
 
 // ── Confirm ──────────────────────────────
@@ -493,7 +469,6 @@ function showConfirm() {
   $('cfA').textContent = ST.age + ' лет';
   $('cfC').textContent = CITIES[ST.city];
   showStep('sC');
-  updProg(4);
 }
 
 // ── Gender ───────────────────────────────
@@ -539,14 +514,12 @@ function issue() {
     var payload = JSON.stringify({ gender: ST.gender, age: ST.age, city: ST.city });
     console.log('[Passport][DEBUG] emitting passport_request with payload:', payload);
     cef.emit('passport_request', payload);
-    // Экран успеха покажет cef.on('passport_issued', ...)
-    // Ошибку покажет cef.on('passport_error', ...) и вернёт на подтверждение
+    // Экран успеха покажет cef.on('passport_issued', ...), после чего
+    // окно автоматически закроется (см. finishAndClose).
   } else {
     // Режим отладки без CEF — сразу показываем успех
     console.log('[Passport] debug issue:', ST);
     showStep('sS');
-    for (let i=1;i<=4;i++) { $('dot'+i).className='dot done'; }
-    for (let i=1;i<=3;i++) { $('fill'+i).style.width='100%'; }
   }
 }
 
@@ -561,8 +534,20 @@ function closePanel() {
   }, 170);
 }
 
+// После успешной выдачи показываем экран успеха на короткое время,
+// а затем закрываем CEF автоматически — пользователю не нужно
+// дополнительно нажимать кнопку.
+function finishAndClose(delayMs) {
+  setTimeout(closePanel, delayMs);
+}
+
 // ── Pawn API ─────────────────────────────
 function setPlayerName(n) { ST.name = n; }
+
+// ── Серийный номер бланка ─────────────────
+const BLANK_SERIAL = randSerial();
+$('serial').textContent = 'БЛАНК № ' + BLANK_SERIAL;
+$('sucSerial').textContent = 'СЕРИЯ RP № ' + BLANK_SERIAL + ' · ВЫДАН СЕГОДНЯ';
 
 // ── Keyboard ─────────────────────────────
 document.addEventListener('keydown', e => {
@@ -582,21 +567,19 @@ if (typeof cef !== 'undefined') {
     } catch(e) { console.warn('[CEF_PASS] passport_show parse error', e); }
   });
 
-  // Сервер подтвердил выдачу — показываем экран успеха
+  // Сервер подтвердил выдачу — показываем экран успеха и закрываем окно
   cef.on('passport_issued', function(json) {
     console.log('[Passport][DEBUG] passport_issued received:', json);
     $('sS').querySelector('.suc-title').textContent = 'Паспорт выдан!';
     $('sS').querySelector('.suc-desc').innerHTML = 'Документ оформлен и внесён в реестр граждан.<br>Добро пожаловать!';
     showStep('sS');
-    for (var i = 1; i <= 4; i++) $('dot'+i).className = 'dot done';
-    for (var i = 1; i <= 3; i++) $('fill'+i).style.width = '100%';
+    finishAndClose(1400); // даём игроку увидеть подтверждение, затем закрываем CEF
   });
 
   // Сервер вернул ошибку.
   // native alert() не рендерится в offscreen CEF-браузере — используем
   // inline-баннер на шаге подтверждения. Если ошибка — "уже есть паспорт",
-  // сразу показываем экран успеха с соответствующим текстом (по просьбе:
-  // это не должно выглядеть как сбой, а как штатное продолжение).
+  // сразу показываем экран успеха с соответствующим текстом и тоже закрываем окно.
   cef.on('passport_error', function(json) {
     console.log('[Passport][DEBUG] passport_error received:', json);
     var msg = 'Ошибка оформления паспорта';
@@ -614,15 +597,13 @@ if (typeof cef !== 'undefined') {
       $('sS').querySelector('.suc-title').textContent = 'Паспорт уже оформлен';
       $('sS').querySelector('.suc-desc').innerHTML = 'У вас уже есть паспорт гражданина.<br>Повторная выдача не требуется.';
       showStep('sS');
-      for (var i = 1; i <= 4; i++) $('dot'+i).className = 'dot done';
-      for (var i = 1; i <= 3; i++) $('fill'+i).style.width = '100%';
+      finishAndClose(1400);
       return;
     }
 
     var err = $('cfErr');
     if (err) { err.textContent = msg; err.style.display = 'block'; }
     showStep('sC');
-    updProg(4);
   });
 
 }
