@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Диспетчерская</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700;800&display=swap');
+
+:root {
+  --bg-0: #0c0e10;
+  --bg-1: #14171a;
+  --bg-2: #1b1f23;
+  --bg-3: #23282d;
+  --line: #343b41;
+  --line-soft: #262c31;
+
+  --text: #eceef0;
+  --text-dim: #8a9197;
+  --text-faint: #565d63;
+
+  --sig: #f5a623;
+  --sig-bright: #ffc55c;
+  --sig-dark: #8a5c13;
+  --sig-glow: rgba(245, 166, 35, .35);
+
+  --red: #e14b3f;
+  --red-bg: rgba(225, 75, 63, .14);
+  --green: #4fb86a;
+  --green-glow: rgba(79, 184, 106, .4);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%; height: 100%;
+  background: transparent;
+  font-family: 'Oswald', sans-serif;
+  color: var(--text);
+  overflow: hidden;
+  user-select: none;
+}
+
+@keyframes riseIn {
+  from { opacity: 0; transform: translate(-50%, -46%) scale(.97); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* =========================================================
+   ГЛАВНОЕ ОКНО
+   ========================================================= */
+#cargoPanel {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 47vw;
+  min-width: 600px;
+  height: 77vh;
+  max-height: 750px;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow:
+    0 40px 90px -20px rgba(0,0,0,.85),
+    0 0 0 1px rgba(0,0,0,.4),
+    0 0 60px -20px var(--sig-glow);
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+#cargoPanel.tk-open {
+  opacity: 1;
+  pointer-events: auto;
+  animation: riseIn .28s cubic-bezier(.2,.8,.3,1);
+}
+
+/* ---------- шапка: тёмная, с декоративной GPS-картой в фоне ---------- */
+.tk-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 18px 22px;
+  background:
+    radial-gradient(130% 160% at 0% 0%, rgba(245,166,35,.1), transparent 55%),
+    linear-gradient(180deg, var(--bg-2), var(--bg-1));
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.tk-head::after {
+  /* декоративная пунктирная "дорога" уходящая вправо */
+  content: '';
+  position: absolute;
+  right: -10px; top: 50%;
+  width: 220px; height: 2px;
+  transform: translateY(-50%) rotate(-3deg);
+  background: repeating-linear-gradient(90deg, var(--sig) 0 10px, transparent 10px 20px);
+  opacity: .18;
+}
+
+.tk-head-badge {
+  position: relative;
+  width: 46px; height: 46px;
+  flex-shrink: 0;
+  background: var(--bg-0);
+  border: 1px solid var(--sig-dark);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.3), inset 0 0 14px rgba(245,166,35,.08);
+}
+.tk-head-badge svg { width: 24px; height: 24px; stroke: var(--sig-bright); filter: drop-shadow(0 0 5px var(--sig-glow)); }
+
+.tk-head-text { flex: 1; min-width: 0; z-index: 1; }
+.tk-head-title {
+  font-size: 20px; font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  color: var(--text);
+}
+.tk-head-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  color: var(--text-faint);
+  margin-top: 3px;
+  letter-spacing: .05em;
+  display: flex; align-items: center; gap: 6px;
+}
+.tk-head-sub .dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green-glow);
+  flex-shrink: 0;
+}
+
+.tk-close {
+  position: relative;
+  z-index: 1;
+  width: 32px; height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-0);
+  color: var(--text-dim);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 14px;
+  flex-shrink: 0;
+  transition: all .15s ease;
+}
+.tk-close:hover { background: var(--red-bg); border-color: var(--red); color: var(--red); transform: rotate(90deg); }
+
+/* ---------- строка статуса ---------- */
+.tk-status-row {
+  position: relative;
+  display: flex; align-items: center; gap: 11px;
+  padding: 11px 22px;
+  background: var(--bg-0);
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 12.5px;
+  flex-shrink: 0;
+}
+.tk-status-mark {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--text-faint);
+}
+.tk-status-row.tk-free .tk-status-mark { background: var(--green); box-shadow: 0 0 10px var(--green-glow); animation: blink 1.8s ease-in-out infinite; }
+.tk-status-row.tk-taken .tk-status-mark { background: var(--red); box-shadow: 0 0 10px rgba(225,75,63,.5); }
+.tk-status-row.tk-mine .tk-status-mark { background: var(--sig); box-shadow: 0 0 10px var(--sig-glow); animation: blink 1.4s ease-in-out infinite; }
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+
+.tk-status-text { color: var(--text-dim); font-family: 'JetBrains Mono', monospace; font-size: 11.5px; letter-spacing: .02em; }
+.tk-status-text b { color: var(--text); font-weight: 700; }
+
+/* ---------- заголовок колонок ---------- */
+.tk-list-head {
+  display: grid;
+  grid-template-columns: 40px 1fr 128px 132px;
+  gap: 12px;
+  padding: 9px 22px;
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  flex-shrink: 0;
+}
+
+/* ---------- список ---------- */
+.tk-list-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+.tk-list-wrap::-webkit-scrollbar { width: 8px; }
+.tk-list-wrap::-webkit-scrollbar-track { background: transparent; }
+.tk-list-wrap::-webkit-scrollbar-thumb { background: var(--line); border-radius: 8px; }
+
+.tk-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px 1fr 128px 132px;
+  gap: 12px;
+  align-items: center;
+  padding: 11px 22px;
+  margin: 2px 8px;
+  border-radius: 8px;
+  transition: background .15s ease;
+}
+.tk-row:hover { background: rgba(255,255,255,.03); }
+
+.tk-row.tk-active-order {
+  background: linear-gradient(90deg, rgba(245,166,35,.12), rgba(245,166,35,.02) 70%);
+  box-shadow: inset 2px 0 0 var(--sig);
+}
+.tk-row.tk-active-order:hover { background: linear-gradient(90deg, rgba(245,166,35,.17), rgba(245,166,35,.04) 70%); }
+
+.tk-row-num {
+  width: 30px; height: 30px;
+  border-radius: 7px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px; font-weight: 700;
+  color: var(--text-faint);
+}
+.tk-row.tk-active-order .tk-row-num {
+  background: var(--sig);
+  border-color: var(--sig);
+  color: #241704;
+  box-shadow: 0 0 14px var(--sig-glow);
+}
+
+.tk-row-body { min-width: 0; }
+.tk-row-title {
+  font-size: 13.5px; font-weight: 500;
+  color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tk-row-place {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; color: var(--text-faint);
+  margin-top: 2px;
+  letter-spacing: .03em;
+}
+
+.tk-row-price {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 800; font-size: 15px;
+  color: var(--sig-bright);
+  white-space: nowrap;
+  text-shadow: 0 0 16px var(--sig-glow);
+}
+.tk-row-price.tk-range {
+  color: var(--text-faint);
+  font-weight: 500;
+  font-size: 11.5px;
+  text-shadow: none;
+}
+
+.tk-take-btn {
+  padding: 8px 0;
+  width: 100%;
+  border: 1px solid var(--sig-dark);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--sig-bright);
+  font-family: 'Oswald', sans-serif;
+  font-size: 11.5px; font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  cursor: pointer;
+  transition: all .14s ease;
+}
+.tk-take-btn:hover {
+  background: var(--sig);
+  border-color: var(--sig);
+  color: #241704;
+  box-shadow: 0 4px 16px var(--sig-glow);
+  transform: translateY(-1px);
+}
+.tk-take-btn:active { transform: translateY(0); }
+.tk-take-btn:disabled {
+  opacity: .28;
+  cursor: default;
+  border-color: var(--line);
+  color: var(--text-faint);
+  box-shadow: none;
+  transform: none;
+}
+
+.tk-tag {
+  text-align: center;
+  padding: 8px 0;
+  border-radius: 7px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  border: 1px solid var(--red);
+  background: var(--red-bg);
+  color: #f29d95;
+}
+.tk-tag.tk-tag-mine {
+  border-color: var(--sig-dark);
+  background: rgba(245,166,35,.14);
+  color: var(--sig-bright);
+}
+
+/* ---------- подвал ---------- */
+.tk-foot {
+  padding: 11px 22px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-2);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-faint);
+  letter-spacing: .03em;
+  flex-shrink: 0;
+  display: flex; align-items: center; gap: 8px;
+}
+.tk-foot svg { width: 12px; height: 12px; stroke: var(--text-faint); flex-shrink: 0; }
+
+/* =========================================================
+   МИНИ-ПАНЕЛЬ ДОСТАВКИ
+   ========================================================= */
+@keyframes hudIn {
+  from { opacity: 0; transform: translateX(-16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+#deliveryHud {
+  position: fixed;
+  top: 18px; left: 18px;
+  width: 228px;
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  box-shadow: 0 20px 44px rgba(0,0,0,.6), 0 0 40px -16px var(--sig-glow);
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+#deliveryHud.tk-visible {
+  opacity: 1;
+  pointer-events: auto;
+  animation: hudIn .22s ease;
+}
+
+.tk-hud-top {
+  display: flex; align-items: center; gap: 9px;
+  padding: 11px 13px 9px;
+  background: linear-gradient(180deg, var(--bg-2), var(--bg-1));
+  border-bottom: 1px solid var(--line-soft);
+}
+.tk-hud-icon {
+  width: 26px; height: 26px;
+  border-radius: 7px;
+  background: var(--bg-0);
+  border: 1px solid var(--sig-dark);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.tk-hud-icon svg { width: 14px; height: 14px; stroke: var(--sig-bright); }
+.tk-hud-title {
+  font-size: 12.5px; font-weight: 600;
+  color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  flex: 1; min-width: 0;
+}
+
+.tk-hud-body { padding: 10px 13px 12px; }
+
+.tk-hud-dest {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; color: var(--text-dim);
+  margin-bottom: 10px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  letter-spacing: .02em;
+}
+.tk-hud-dest b { color: var(--text); }
+
+.tk-hud-timer-row {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin-bottom: 8px;
+}
+.tk-hud-timer {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 800; font-size: 25px;
+  color: var(--sig-bright);
+  letter-spacing: .02em;
+  text-shadow: 0 0 18px var(--sig-glow);
+  font-variant-numeric: tabular-nums;
+}
+.tk-hud-timer.tk-warn { color: #f27a6f; text-shadow: 0 0 18px rgba(225,75,63,.5); animation: blink .9s ease-in-out infinite; }
+.tk-hud-pay {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  color: var(--text-dim);
+}
+.tk-hud-pay b { color: var(--sig-bright); }
+
+.tk-hud-bar {
+  width: 100%; height: 5px;
+  border-radius: 4px;
+  background: var(--bg-0);
+  overflow: hidden;
+}
+.tk-hud-bar i {
+  display: block; height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--sig-dark), var(--sig-bright));
+  transition: width .5s linear;
+}
+.tk-hud-bar.tk-bar-warn i { background: linear-gradient(90deg, #8a241c, var(--red)); }
+
+/* =========================================================
+   ТОСТ
+   ========================================================= */
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+#tkToast {
+  position: fixed;
+  bottom: 26px; left: 50%;
+  transform: translate(-50%, 12px);
+  padding: 11px 20px;
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--text-faint);
+  border-radius: 9px;
+  font-size: 12.5px; font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 50;
+  font-family: 'JetBrains Mono', monospace;
+  box-shadow: 0 16px 36px rgba(0,0,0,.5);
+}
+#tkToast.tk-show { opacity: 1; transform: translate(-50%, 0); animation: toastIn .2s ease; }
+#tkToast.tk-err { border-left-color: var(--red); color: #f2a39c; }
+#tkToast.tk-ok  { border-left-color: var(--green); color: #a9dcae; }
+
+@media (max-width: 900px) {
+  #cargoPanel { width: 92vw; min-width: unset; height: 86vh; }
+  .tk-list-head, .tk-row { grid-template-columns: 30px 1fr 100px 108px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ======================= ОСНОВНОЕ ОКНО ======================= -->
+<div id="cargoPanel">
+  <div class="tk-head">
+    <div class="tk-head-badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="1" y="7" width="14" height="10"/><path d="M15 10h3l3 3v4h-6z"/>
+        <circle cx="6" cy="19" r="2"/><circle cx="17.5" cy="19" r="2"/>
+      </svg>
+    </div>
+    <div class="tk-head-text">
+      <div class="tk-head-title">Диспетчерская</div>
+      <div class="tk-head-sub"><span class="dot"></span>ГРУЗОВЫЕ ПЕРЕВОЗКИ · ОНЛАЙН</div>
+    </div>
+    <button class="tk-close" id="tkCloseBtn" title="Закрыть (ESC)">✕</button>
+  </div>
+
+  <div class="tk-status-row tk-free" id="tkStatusRow">
+    <div class="tk-status-mark"></div>
+    <div class="tk-status-text" id="tkStatusText">НАРЯДОВ В РАБОТЕ: НЕТ</div>
+  </div>
+
+  <div class="tk-list-head">
+    <div>№</div>
+    <div>ГРУЗ / ПУНКТ</div>
+    <div>СУММА</div>
+    <div>ДЕЙСТВИЕ</div>
+  </div>
+
+  <div class="tk-list-wrap" id="tkList">
+    <!-- заполняется из JS -->
+  </div>
+
+  <div class="tk-foot">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    В работе один наряд на весь парк · новое распределение каждые 30 минут
+  </div>
+</div>
+
+<!-- ======================= ПАНЕЛЬ ДОСТАВКИ ======================= -->
+<div id="deliveryHud">
+  <div class="tk-hud-top">
+    <div class="tk-hud-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+      </svg>
+    </div>
+    <div class="tk-hud-title" id="tkHudTitle">—</div>
+  </div>
+  <div class="tk-hud-body">
+    <div class="tk-hud-dest">ПУНКТ: <b id="tkHudDestVal">—</b></div>
+    <div class="tk-hud-timer-row">
+      <div class="tk-hud-timer" id="tkHudTimer">00:00</div>
+      <div class="tk-hud-pay">ОПЛАТА <b id="tkHudPay">0</b></div>
+    </div>
+    <div class="tk-hud-bar" id="tkHudBar"><i id="tkHudBarFill" style="width:100%"></i></div>
+  </div>
+</div>
+
+<!-- ======================= ТОСТ ======================= -->
+<div id="tkToast"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   ДАЛЬНОБОЙЩИК — только клиентская (CEF) часть.
+
+   -------------------------------------------------------------------
+   СЕРВЕР -> КЛИЕНТ (cef.on):
+
+     trucker:show                      открыть окно
+     trucker:hide                      закрыть окно
+
+     trucker:state   json              состояние текущего наряда, присылается:
+                                        - в ответ на trucker:requestState
+                                        - всем игрокам сразу после того, как кто-то взял заказ
+                                        - после завершения/срыва наряда (разблокировка точки)
+       json:
+       { "activeId": 7, "price": 3482, "takenByMe": false, "takenByOther": true }
+       activeId = 0, если в данный момент ни один наряд не выдан.
+       price считает сервер — клиент только показывает присланное число.
+
+     trucker:delivery:start   json     прицеп реально выдан игроку, рисуем левую панель
+       json: { "pointId": 7, "title": "Кирки для шахты", "seconds": 420, "price": 3482 }
+
+     trucker:delivery:tick    seconds  необязательная коррекция таймера от сервера
+                                        (на случай лагов/рассинхрона — клиент и так
+                                        отсчитывает сам, это только поправка)
+
+     trucker:delivery:finish  json     наряд закрыт (успех/срыв/отмена) — прячем панель
+       json: { "success": true, "message": "Груз принят. Начислено 3 482" }
+
+     trucker:error   message           текст в тост (например "Наряд уже забрали")
+
+     Примечание: точка №6 (продукты) требует спец-транспорт (модель 609) —
+     эта проверка и подтверждение замены техники идут через обычный
+     ShowPlayerDialog на стороне pawn, а не через CEF. Терминал заказов
+     про это ничего не знает: если сервер отказал во взятии наряда (в т.ч.
+     из-за отсутствия нужного транспорта), он просто присылает trucker:error.
+
+   -------------------------------------------------------------------
+   КЛИЕНТ -> СЕРВЕР (cef.emit):
+
+     trucker:requestState   —           спросить текущее состояние (шлём при каждом открытии окна)
+     trucker:take   pointId             жмём "взять" по конкретной точке
+     trucker:close  —                   окно закрыто (ESC/крестик)
+
+   -------------------------------------------------------------------
+   Цену клиент не считает. Диапазоны ниже нужны только чтобы показать
+   "вилку" в строке, пока по точке нет активного наряда. Реальную сумму
+   генерирует pawn и присылает в trucker:state/delivery:start.
+   ===================================================================== */
+
+const POINTS = [
+  { id: 1,  title: 'Бар — поставка товара',          place: 'БАР',                 min: 1000, max: 1950 },
+  { id: 2,  title: 'Автозапчасти в гараж',            place: 'АРЗАМАС / ГАРАЖ',     min: 2000, max: 3200 },
+  { id: 3,  title: 'Товар для секонд-хенда',          place: 'АРЗАМАС / С-Х',       min: 1650, max: 2450 },
+  { id: 4,  title: 'Автозапчасти в автосалон',        place: 'АРЗАМАС / САЛОН',     min: 2540, max: 4750 },
+  { id: 5,  title: 'Автозапчасти в автосервис',       place: 'АРЗАМАС / СЕРВИС',    min: 2590, max: 4900 },
+  { id: 6,  title: 'Продукты в магазин',              place: 'АРЗАМАС',             min: 1950, max: 2150 },
+  { id: 7,  title: 'Кирки для шахты',                 place: 'АРЗАМАС / ШАХТА',     min: 2950, max: 4100 },
+  { id: 8,  title: 'Картонная тара для грузчиков',    place: 'СКЛАД',               min: 1590, max: 1850 },
+  { id: 9,  title: 'Еда для ларька',                  place: 'ЛАРЁК',               min: 1800, max: 2500 },
+  { id: 10, title: 'Тюнинг-оборудование',             place: 'ЮЖНЫЙ',               min: 2950, max: 5300 },
+  { id: 11, title: 'Запчасти для трактора',           place: 'ФЕРМА',               min: 2458, max: 4500 },
+  { id: 12, title: 'Еда для ларька',                  place: 'ЛАРЁК',               min: 1350, max: 1650 },
+  { id: 13, title: 'Песок для футбольного поля',      place: 'СТАДИОН',             min: 2420, max: 3100 },
+  { id: 14, title: 'Оборудование для мастеров',       place: 'МАСТЕРСКАЯ',          min: 3300, max: 4050 },
+  { id: 15, title: 'Автозапчасти для гаражей',        place: 'ГАРАЖНЫЙ КООП.',      min: 3950, max: 4650 },
+  { id: 16, title: 'Оборудование для завода',         place: 'ЗАВОД',               min: 3150, max: 4300 },
+];
+
+const $ = id => document.getElementById(id);
+
+function money(n) {
+  return Math.round(Number(n) || 0).toLocaleString('ru-RU');
+}
+function parseJson(s, fb) {
+  try { const v = JSON.parse(s); return v == null ? fb : v; }
+  catch (e) { return fb; }
+}
+function findPoint(id) {
+  return POINTS.find(p => p.id === Number(id)) || null;
+}
+
+const hasCef = typeof window.cef !== 'undefined' && window.cef && typeof window.cef.emit === 'function';
+function emit(ev) {
+  const args = Array.prototype.slice.call(arguments, 1);
+  if (hasCef) window.cef.emit.apply(window.cef, [ev].concat(args));
+  else console.log('[emit]', ev, args);
+}
+function on(ev, fn) { if (hasCef) window.cef.on(ev, fn); }
+
+const state = { activeId: 0, price: 0, takenByMe: false, takenByOther: false };
+const delivery = { running: false, pointId: 0, title: '', total: 0, left: 0, price: 0, handle: null };
+
+function renderList() {
+  $('tkList').innerHTML = POINTS.map(p => {
+    const active = state.activeId === p.id;
+    const priceCell = active
+      ? '<div class="tk-row-price">' + money(state.price) + '</div>'
+      : '<div class="tk-row-price tk-range">' + money(p.min) + '–' + money(p.max) + '</div>';
+
+    let actionCell;
+    if (active && state.takenByOther) {
+      actionCell = '<div class="tk-tag">В пути</div>';
+    } else if (active && state.takenByMe) {
+      actionCell = '<div class="tk-tag tk-tag-mine">Ваш наряд</div>';
+    } else if (active) {
+      actionCell = '<button class="tk-take-btn" data-take="' + p.id + '">Взять</button>';
+    } else {
+      actionCell = '<button class="tk-take-btn" disabled>—</button>';
+    }
+
+    return (
+      '<div class="tk-row' + (active ? ' tk-active-order' : '') + '">' +
+        '<div class="tk-row-num">' + String(p.id).padStart(2, '0') + '</div>' +
+        '<div class="tk-row-body">' +
+          '<div class="tk-row-title">' + p.title + '</div>' +
+          '<div class="tk-row-place">' + p.place + '</div>' +
+        '</div>' +
+        priceCell +
+        actionCell +
+      '</div>'
+    );
+  }).join('');
+}
+
+function renderStatus() {
+  const row = $('tkStatusRow');
+  const txt = $('tkStatusText');
+  row.className = 'tk-status-row';
+
+  if (!state.activeId) {
+    row.classList.add('tk-free');
+    txt.textContent = 'НАРЯДОВ В РАБОТЕ: НЕТ';
+    return;
+  }
+  const p = findPoint(state.activeId);
+  const name = (p ? p.title : '№' + state.activeId).toUpperCase();
+
+  if (state.takenByMe) {
+    row.classList.add('tk-mine');
+    txt.innerHTML = 'В РАБОТЕ У ВАС: <b>' + name + '</b>';
+  } else if (state.takenByOther) {
+    row.classList.add('tk-taken');
+    txt.innerHTML = 'ЗАНЯТО: <b>' + name + '</b>';
+  } else {
+    row.classList.add('tk-free');
+    txt.innerHTML = 'СВОБОДНО: <b>' + name + '</b> — ' + money(state.price);
+  }
+}
+
+function applyState(json) {
+  const d = parseJson(json, null);
+  if (!d) return;
+  state.activeId = Number(d.activeId) || 0;
+  state.price = Number(d.price) || 0;
+  state.takenByMe = !!d.takenByMe;
+  state.takenByOther = !!d.takenByOther;
+  renderStatus();
+  renderList();
+}
+
+function showPanel() { $('cargoPanel').classList.add('tk-open'); emit('trucker:requestState'); }
+function hidePanel() { $('cargoPanel').classList.remove('tk-open'); }
+function closeAndNotify() { hidePanel(); emit('trucker:close'); }
+
+let toastT = null;
+function toast(msg, type) {
+  const el = $('tkToast');
+  el.textContent = msg;
+  el.className = 'tk-show ' + (type === 'error' ? 'tk-err' : 'tk-ok');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => el.classList.remove('tk-show'), 2600);
+}
+
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-take]');
+  if (btn && !btn.disabled) { emit('trucker:take', btn.getAttribute('data-take')); return; }
+  if (e.target.closest('#tkCloseBtn')) closeAndNotify();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('cargoPanel').classList.contains('tk-open')) closeAndNotify();
+});
+
+function clock(sec) {
+  sec = Math.max(0, Math.round(sec));
+  return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+}
+function tick() {
+  if (!delivery.running) return;
+  delivery.left -= 1;
+  if (delivery.left <= 0) delivery.left = 0;
+  paintDelivery();
+}
+function paintDelivery() {
+  $('tkHudTimer').textContent = clock(delivery.left);
+  const ratio = delivery.total > 0 ? delivery.left / delivery.total : 0;
+  $('tkHudBarFill').style.width = Math.max(0, Math.min(100, ratio * 100)) + '%';
+  const warn = ratio <= 0.2;
+  $('tkHudBar').classList.toggle('tk-bar-warn', warn);
+  $('tkHudTimer').classList.toggle('tk-warn', warn);
+}
+function startDelivery(json) {
+  const d = parseJson(json, null);
+  if (!d) return;
+  delivery.running = true;
+  delivery.pointId = Number(d.pointId) || 0;
+  delivery.title = d.title || 'Груз';
+  delivery.total = Number(d.seconds) || 0;
+  delivery.left = delivery.total;
+  delivery.price = Number(d.price) || 0;
+
+  $('tkHudTitle').textContent = delivery.title;
+  const p = findPoint(delivery.pointId);
+  $('tkHudDestVal').textContent = p ? p.place : '—';
+  $('tkHudPay').textContent = money(delivery.price);
+  paintDelivery();
+  $('deliveryHud').classList.add('tk-visible');
+
+  clearInterval(delivery.handle);
+  delivery.handle = setInterval(tick, 1000);
+}
+function correctTick(sec) {
+  if (!delivery.running) return;
+  const s = Number(sec);
+  if (!isNaN(s) && s >= 0) { delivery.left = s; paintDelivery(); }
+}
+function finishDelivery(json) {
+  const d = parseJson(json, {});
+  delivery.running = false;
+  clearInterval(delivery.handle);
+  $('deliveryHud').classList.remove('tk-visible');
+  if (d.message) toast(d.message, d.success === false ? 'error' : 'success');
+}
+
+on('trucker:show', showPanel);
+on('trucker:hide', hidePanel);
+on('trucker:state', applyState);
+on('trucker:delivery:start', startDelivery);
+on('trucker:delivery:tick', correctTick);
+on('trucker:delivery:finish', finishDelivery);
+on('trucker:error', m => toast(m || 'Ошибка', 'error'));
+
+renderList();
+renderStatus();
+
+if (!hasCef) {
+  showPanel();
+  setTimeout(() => applyState(JSON.stringify({ activeId: 7, price: 3482, takenByMe: false, takenByOther: false })), 500);
+}
+</script>
+</body>
+</html>
