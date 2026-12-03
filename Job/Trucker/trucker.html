@@ -8,26 +8,25 @@
 @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700;800&display=swap');
 
 :root {
-  --bg-0: #0c0e10;
-  --bg-1: #14171a;
-  --bg-2: #1b1f23;
-  --bg-3: #23282d;
-  --line: #343b41;
-  --line-soft: #262c31;
+  --bg-0: #0c0f14;
+  --bg-1: #12161d;
+  --bg-2: #181d26;
+  --bg-3: #1f2530;
+  --line: #2a3140;
+  --line-soft: #202632;
 
-  --text: #eceef0;
-  --text-dim: #8a9197;
-  --text-faint: #565d63;
+  --text: #eef1f5;
+  --text-dim: #8e97a6;
+  --text-faint: #5b6373;
 
-  --sig: #f5a623;
-  --sig-bright: #ffc55c;
-  --sig-dark: #8a5c13;
-  --sig-glow: rgba(245, 166, 35, .35);
+  --sig: #e8ab26;
+  --sig-bright: #ffc94d;
+  --sig-dark: #8a641a;
+  --sig-glow: rgba(232, 171, 38, .35);
 
-  --red: #e14b3f;
-  --red-bg: rgba(225, 75, 63, .14);
+  --red: #e0564a;
+  --red-bg: rgba(224, 86, 74, .14);
   --green: #4fb86a;
-  --green-glow: rgba(79, 184, 106, .4);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -42,9 +41,10 @@ html, body {
 }
 
 @keyframes riseIn {
-  from { opacity: 0; transform: translate(-50%, -46%) scale(.97); }
+  from { opacity: 0; transform: translate(-50%, -47%) scale(.985); }
   to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
 
 /* =========================================================
    ГЛАВНОЕ ОКНО
@@ -53,19 +53,19 @@ html, body {
   position: fixed;
   top: 50%; left: 50%;
   transform: translate(-50%, -50%);
-  width: 47vw;
-  min-width: 600px;
-  height: 77vh;
-  max-height: 750px;
+  width: 72vw;
+  min-width: 920px;
+  max-width: 1180px;
+  height: 80vh;
+  max-height: 700px;
   display: flex;
   flex-direction: column;
   background: var(--bg-1);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 14px;
   box-shadow:
-    0 40px 90px -20px rgba(0,0,0,.85),
-    0 0 0 1px rgba(0,0,0,.4),
-    0 0 60px -20px var(--sig-glow);
+    0 40px 90px -20px rgba(0,0,0,.8),
+    0 0 0 1px rgba(0,0,0,.4);
   overflow: hidden;
   opacity: 0;
   pointer-events: none;
@@ -73,261 +73,392 @@ html, body {
 #cargoPanel.tk-open {
   opacity: 1;
   pointer-events: auto;
-  animation: riseIn .28s cubic-bezier(.2,.8,.3,1);
+  animation: riseIn .24s cubic-bezier(.2,.8,.3,1);
 }
 
-/* ---------- шапка: тёмная, с декоративной GPS-картой в фоне ---------- */
+/* ---------- шапка с фоновым фото ---------- */
 .tk-head {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 15px;
-  padding: 18px 22px;
-  background:
-    radial-gradient(130% 160% at 0% 0%, rgba(245,166,35,.1), transparent 55%),
-    linear-gradient(180deg, var(--bg-2), var(--bg-1));
-  border-bottom: 1px solid var(--line);
+  gap: 16px;
+  padding: 20px 26px;
   flex-shrink: 0;
   overflow: hidden;
+  background:
+    linear-gradient(90deg, rgba(12,15,20,.96) 0%, rgba(12,15,20,.75) 42%, rgba(12,15,20,.25) 100%),
+    linear-gradient(160deg, #3a3346 0%, #5c4a4a 35%, #8a6450 55%, #caa06a 70%, #3a3b4a 100%);
+  border-bottom: 1px solid var(--line);
 }
-.tk-head::after {
-  /* декоративная пунктирная "дорога" уходящая вправо */
-  content: '';
-  position: absolute;
-  right: -10px; top: 50%;
-  width: 220px; height: 2px;
-  transform: translateY(-50%) rotate(-3deg);
-  background: repeating-linear-gradient(90deg, var(--sig) 0 10px, transparent 10px 20px);
-  opacity: .18;
-}
-
 .tk-head-badge {
   position: relative;
-  width: 46px; height: 46px;
+  z-index: 1;
+  width: 48px; height: 48px;
   flex-shrink: 0;
-  background: var(--bg-0);
-  border: 1px solid var(--sig-dark);
-  border-radius: 10px;
   display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 0 0 1px rgba(0,0,0,.3), inset 0 0 14px rgba(245,166,35,.08);
 }
-.tk-head-badge svg { width: 24px; height: 24px; stroke: var(--sig-bright); filter: drop-shadow(0 0 5px var(--sig-glow)); }
+.tk-head-badge svg { width: 46px; height: 46px; stroke: #fff; fill: none; }
+
+.tk-head-div {
+  width: 1px; height: 34px;
+  background: rgba(255,255,255,.22);
+  flex-shrink: 0;
+  z-index: 1;
+}
 
 .tk-head-text { flex: 1; min-width: 0; z-index: 1; }
 .tk-head-title {
-  font-size: 20px; font-weight: 700;
+  font-size: 25px; font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: .03em;
-  color: var(--text);
+  letter-spacing: .04em;
+  color: #fff;
+  line-height: 1.1;
 }
 .tk-head-sub {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10.5px;
-  color: var(--text-faint);
-  margin-top: 3px;
-  letter-spacing: .05em;
-  display: flex; align-items: center; gap: 6px;
-}
-.tk-head-sub .dot {
-  width: 5px; height: 5px; border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 6px var(--green-glow);
-  flex-shrink: 0;
+  font-size: 12.5px;
+  color: rgba(255,255,255,.65);
+  margin-top: 4px;
+  letter-spacing: .02em;
 }
 
-.tk-close {
+.tk-head-right {
   position: relative;
   z-index: 1;
-  width: 32px; height: 32px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--bg-0);
-  color: var(--text-dim);
+  display: flex; align-items: center; gap: 8px;
+  flex-shrink: 0;
+}
+.tk-esc-badge {
+  padding: 7px 12px;
+  border-radius: 6px;
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.14);
+  color: rgba(255,255,255,.75);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .05em;
+}
+.tk-close {
+  width: 34px; height: 34px;
+  border-radius: 6px;
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.14);
+  color: rgba(255,255,255,.85);
   display: flex; align-items: center; justify-content: center;
   cursor: pointer;
-  font-size: 14px;
-  flex-shrink: 0;
-  transition: all .15s ease;
+  font-size: 15px;
+  transition: all .14s ease;
 }
-.tk-close:hover { background: var(--red-bg); border-color: var(--red); color: var(--red); transform: rotate(90deg); }
+.tk-close:hover { background: var(--red); border-color: var(--red); color: #fff; }
 
-/* ---------- строка статуса ---------- */
-.tk-status-row {
-  position: relative;
-  display: flex; align-items: center; gap: 11px;
-  padding: 11px 22px;
-  background: var(--bg-0);
-  border-bottom: 1px solid var(--line-soft);
-  font-size: 12.5px;
+/* ---------- вкладки ---------- */
+.tk-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 26px 0;
+  background: var(--bg-1);
   flex-shrink: 0;
 }
-.tk-status-mark {
-  width: 9px; height: 9px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  background: var(--text-faint);
-}
-.tk-status-row.tk-free .tk-status-mark { background: var(--green); box-shadow: 0 0 10px var(--green-glow); animation: blink 1.8s ease-in-out infinite; }
-.tk-status-row.tk-taken .tk-status-mark { background: var(--red); box-shadow: 0 0 10px rgba(225,75,63,.5); }
-.tk-status-row.tk-mine .tk-status-mark { background: var(--sig); box-shadow: 0 0 10px var(--sig-glow); animation: blink 1.4s ease-in-out infinite; }
-@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
-
-.tk-status-text { color: var(--text-dim); font-family: 'JetBrains Mono', monospace; font-size: 11.5px; letter-spacing: .02em; }
-.tk-status-text b { color: var(--text); font-weight: 700; }
-
-/* ---------- заголовок колонок ---------- */
-.tk-list-head {
-  display: grid;
-  grid-template-columns: 40px 1fr 128px 132px;
-  gap: 12px;
-  padding: 9px 22px;
-  background: var(--bg-2);
-  border-bottom: 1px solid var(--line-soft);
-  font-size: 10px;
-  font-family: 'JetBrains Mono', monospace;
+.tk-tab {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 18px;
+  border-radius: 9px 9px 0 0;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--text-faint);
-  text-transform: uppercase;
-  letter-spacing: .08em;
-  flex-shrink: 0;
+  cursor: pointer;
+  transition: all .12s ease;
+}
+.tk-tab svg { width: 15px; height: 15px; stroke: currentColor; fill: none; }
+.tk-tab.tk-tab-active {
+  background: var(--bg-2);
+  color: var(--sig-bright);
+}
+.tk-tab:not(.tk-tab-active):hover { color: var(--text-dim); }
+
+/* ---------- тело: две колонки ---------- */
+.tk-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 18px;
+  padding: 16px 26px 20px;
+  background: var(--bg-2);
 }
 
-/* ---------- список ---------- */
+/* ---------- левая колонка: список заказов ---------- */
+.tk-list-col {
+  flex: 1 1 52%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
 .tk-list-wrap {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 4px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 2px 4px 2px 0;
 }
-.tk-list-wrap::-webkit-scrollbar { width: 8px; }
+.tk-list-wrap::-webkit-scrollbar { width: 7px; }
 .tk-list-wrap::-webkit-scrollbar-track { background: transparent; }
 .tk-list-wrap::-webkit-scrollbar-thumb { background: var(--line); border-radius: 8px; }
 
 .tk-row {
   position: relative;
-  display: grid;
-  grid-template-columns: 40px 1fr 128px 132px;
-  gap: 12px;
+  display: flex;
   align-items: center;
-  padding: 11px 22px;
-  margin: 2px 8px;
-  border-radius: 8px;
-  transition: background .15s ease;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--bg-1);
+  border: 1px solid var(--line-soft);
+  cursor: pointer;
+  transition: all .12s ease;
 }
-.tk-row:hover { background: rgba(255,255,255,.03); }
-
-.tk-row.tk-active-order {
-  background: linear-gradient(90deg, rgba(245,166,35,.12), rgba(245,166,35,.02) 70%);
-  box-shadow: inset 2px 0 0 var(--sig);
-}
-.tk-row.tk-active-order:hover { background: linear-gradient(90deg, rgba(245,166,35,.17), rgba(245,166,35,.04) 70%); }
-
-.tk-row-num {
-  width: 30px; height: 30px;
-  border-radius: 7px;
-  background: var(--bg-2);
-  border: 1px solid var(--line);
-  display: flex; align-items: center; justify-content: center;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11.5px; font-weight: 700;
-  color: var(--text-faint);
-}
-.tk-row.tk-active-order .tk-row-num {
-  background: var(--sig);
+.tk-row:hover { border-color: var(--line); background: var(--bg-3); }
+.tk-row.tk-selected {
   border-color: var(--sig);
-  color: #241704;
-  box-shadow: 0 0 14px var(--sig-glow);
+  background: linear-gradient(90deg, rgba(232,171,38,.12), rgba(232,171,38,.03) 65%);
+  box-shadow: 0 0 0 1px var(--sig-glow);
 }
+.tk-row.tk-mine-row { border-color: var(--sig-dark); }
+.tk-row.tk-taken-row { opacity: .55; }
 
-.tk-row-body { min-width: 0; }
+.tk-badge-top {
+  position: absolute;
+  top: -9px; left: 14px;
+  display: flex; align-items: center; gap: 5px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  background: var(--sig);
+  color: #241704;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.tk-badge-top svg { width: 9px; height: 9px; fill: #241704; stroke: none; }
+
+.tk-row-icon {
+  width: 42px; height: 42px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: var(--bg-3);
+  border: 1px solid var(--line-soft);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+}
+.tk-row.tk-selected .tk-row-icon { background: rgba(232,171,38,.14); border-color: var(--sig-dark); }
+
+.tk-row-body { flex: 1; min-width: 0; }
 .tk-row-title {
-  font-size: 13.5px; font-weight: 500;
+  font-size: 14px; font-weight: 600;
   color: var(--text);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.tk-row-place {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px; color: var(--text-faint);
-  margin-top: 2px;
-  letter-spacing: .03em;
+.tk-row-route {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; color: var(--text-faint);
+  margin-top: 3px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+.tk-row-route svg { width: 9px; height: 9px; stroke: var(--text-faint); fill: none; flex-shrink: 0; }
 
+.tk-row-right { text-align: right; flex-shrink: 0; }
 .tk-row-price {
   font-family: 'JetBrains Mono', monospace;
-  font-weight: 800; font-size: 15px;
+  font-weight: 700; font-size: 15px;
   color: var(--sig-bright);
   white-space: nowrap;
-  text-shadow: 0 0 16px var(--sig-glow);
 }
-.tk-row-price.tk-range {
-  color: var(--text-faint);
-  font-weight: 500;
-  font-size: 11.5px;
-  text-shadow: none;
-}
-
-.tk-take-btn {
-  padding: 8px 0;
-  width: 100%;
-  border: 1px solid var(--sig-dark);
-  border-radius: 7px;
-  background: transparent;
-  color: var(--sig-bright);
-  font-family: 'Oswald', sans-serif;
-  font-size: 11.5px; font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: .04em;
-  cursor: pointer;
-  transition: all .14s ease;
-}
-.tk-take-btn:hover {
-  background: var(--sig);
-  border-color: var(--sig);
-  color: #241704;
-  box-shadow: 0 4px 16px var(--sig-glow);
-  transform: translateY(-1px);
-}
-.tk-take-btn:active { transform: translateY(0); }
-.tk-take-btn:disabled {
-  opacity: .28;
-  cursor: default;
-  border-color: var(--line);
-  color: var(--text-faint);
-  box-shadow: none;
-  transform: none;
-}
-
-.tk-tag {
-  text-align: center;
-  padding: 8px 0;
-  border-radius: 7px;
+.tk-row-price.tk-range { color: var(--text-faint); font-weight: 500; font-size: 12px; }
+.tk-row-time {
+  display: flex; align-items: center; justify-content: flex-end; gap: 4px;
+  font-size: 10.5px; color: var(--text-faint);
+  margin-top: 3px;
   font-family: 'JetBrains Mono', monospace;
+}
+.tk-row-time svg { width: 10px; height: 10px; stroke: var(--text-faint); fill: none; }
+
+.tk-row-tag {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border-radius: 6px;
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: .04em;
-  border: 1px solid var(--red);
-  background: var(--red-bg);
-  color: #f29d95;
+  letter-spacing: .03em;
+  font-family: 'JetBrains Mono', monospace;
 }
-.tk-tag.tk-tag-mine {
-  border-color: var(--sig-dark);
-  background: rgba(245,166,35,.14);
-  color: var(--sig-bright);
+.tk-row-tag.tk-tag-other { background: var(--red-bg); color: #f2a39c; border: 1px solid var(--red); }
+.tk-row-tag.tk-tag-mine { background: rgba(232,171,38,.14); color: var(--sig-bright); border: 1px solid var(--sig-dark); }
+
+.tk-list-foot {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 10.5px; color: var(--text-faint);
+  flex-shrink: 0;
+  padding: 2px 2px 0;
+}
+.tk-list-foot svg { width: 12px; height: 12px; stroke: var(--text-faint); fill: none; flex-shrink: 0; }
+
+.tk-empty {
+  flex: 1;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-faint);
+  font-size: 13px;
+  text-align: center;
+  padding: 20px;
 }
 
-/* ---------- подвал ---------- */
-.tk-foot {
-  padding: 11px 22px;
-  border-top: 1px solid var(--line);
-  background: var(--bg-2);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  color: var(--text-faint);
-  letter-spacing: .03em;
-  flex-shrink: 0;
-  display: flex; align-items: center; gap: 8px;
+/* ---------- правая колонка: карточка заказа ---------- */
+.tk-detail-col {
+  flex: 1 1 48%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
 }
-.tk-foot svg { width: 12px; height: 12px; stroke: var(--text-faint); flex-shrink: 0; }
+
+.tk-detail-photo {
+  position: relative;
+  height: 180px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background:
+    linear-gradient(0deg, rgba(12,15,20,.55), rgba(12,15,20,0) 55%),
+    linear-gradient(100deg, #2a2a38 0%, #4a3f45 30%, #a06a4a 55%, #d8a862 68%, #342f3c 100%);
+  border: 1px solid var(--line);
+}
+.tk-detail-photo::before {
+  /* декоративный блик, намекающий на дорогу/закат */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60% 80% at 75% 60%, rgba(255,255,255,.08), transparent 70%);
+}
+.tk-detail-photo-corner {
+  position: absolute;
+  top: 10px; right: 10px;
+  width: 30px; height: 30px;
+  opacity: .5;
+}
+.tk-detail-photo-corner svg { width: 100%; height: 100%; stroke: #fff; fill: none; }
+.tk-detail-truck-icon {
+  position: absolute;
+  bottom: 12px; right: 16px;
+  width: 92px; height: 56px;
+  opacity: .92;
+}
+.tk-detail-truck-icon svg { width: 100%; height: 100%; stroke: #f4f4f4; fill: none; stroke-width: 1.4; filter: drop-shadow(0 6px 10px rgba(0,0,0,.4)); }
+
+.tk-route-box {
+  display: flex; align-items: center;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: var(--bg-1);
+  border: 1px solid var(--line-soft);
+  flex-shrink: 0;
+}
+.tk-route-pt { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+.tk-route-pt svg { width: 17px; height: 17px; flex-shrink: 0; }
+.tk-route-pt.tk-from svg { stroke: var(--sig-bright); fill: none; }
+.tk-route-pt.tk-to svg { stroke: var(--text-dim); fill: none; }
+.tk-route-pt-text { min-width: 0; }
+.tk-route-pt-name { font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tk-route-pt-label { font-size: 10px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .04em; margin-top: 2px; }
+.tk-route-arrow { flex-shrink: 0; width: 34px; display: flex; align-items: center; justify-content: center; color: var(--text-faint); }
+.tk-route-arrow svg { width: 18px; height: 18px; stroke: currentColor; fill: none; }
+
+.tk-stats-box {
+  display: flex;
+  border-radius: 10px;
+  background: var(--bg-1);
+  border: 1px solid var(--line-soft);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.tk-stat {
+  flex: 1;
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 18px;
+}
+.tk-stat + .tk-stat { border-left: 1px solid var(--line-soft); }
+.tk-stat-icon {
+  width: 30px; height: 30px;
+  border-radius: 7px;
+  background: var(--bg-3);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.tk-stat-icon svg { width: 15px; height: 15px; fill: none; }
+.tk-stat.tk-stat-money .tk-stat-icon svg { stroke: var(--sig-bright); }
+.tk-stat.tk-stat-time .tk-stat-icon svg { stroke: var(--text-dim); }
+.tk-stat-label { font-size: 10px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .04em; }
+.tk-stat-value { font-size: 16px; font-weight: 700; color: var(--text); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+.tk-stat.tk-stat-money .tk-stat-value { color: var(--sig-bright); }
+
+.tk-desc-box {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--bg-1);
+  border: 1px solid var(--line-soft);
+  font-size: 12.5px;
+  color: var(--text-dim);
+  line-height: 1.5;
+  flex-shrink: 0;
+}
+.tk-desc-box svg { width: 15px; height: 15px; stroke: var(--text-faint); fill: none; flex-shrink: 0; margin-top: 1px; }
+
+.tk-detail-spacer { flex: 1; min-height: 0; }
+
+.tk-take-btn {
+  flex-shrink: 0;
+  width: 100%;
+  padding: 16px 0;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(180deg, var(--sig-bright), var(--sig));
+  color: #2a1a04;
+  font-family: 'Oswald', sans-serif;
+  font-size: 15px; font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  cursor: pointer;
+  box-shadow: 0 10px 26px -6px var(--sig-glow);
+  transition: all .13s ease;
+}
+.tk-take-btn svg { width: 18px; height: 18px; stroke: #2a1a04; fill: none; }
+.tk-take-btn:hover { filter: brightness(1.06); transform: translateY(-1px); box-shadow: 0 14px 30px -6px var(--sig-glow); }
+.tk-take-btn:active { transform: translateY(0); }
+.tk-take-btn:disabled {
+  background: var(--bg-3);
+  color: var(--text-faint);
+  box-shadow: none;
+  cursor: default;
+  transform: none;
+}
+.tk-take-btn:disabled svg { stroke: var(--text-faint); }
+
+.tk-detail-empty {
+  flex: 1;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-faint);
+  font-size: 13px;
+  text-align: center;
+  border-radius: 10px;
+  border: 1px dashed var(--line-soft);
+  padding: 20px;
+}
 
 /* =========================================================
    МИНИ-ПАНЕЛЬ ДОСТАВКИ
@@ -344,7 +475,7 @@ html, body {
   background: var(--bg-1);
   border: 1px solid var(--line);
   border-radius: 11px;
-  box-shadow: 0 20px 44px rgba(0,0,0,.6), 0 0 40px -16px var(--sig-glow);
+  box-shadow: 0 20px 44px rgba(0,0,0,.6);
   opacity: 0;
   pointer-events: none;
   overflow: hidden;
@@ -358,7 +489,7 @@ html, body {
 .tk-hud-top {
   display: flex; align-items: center; gap: 9px;
   padding: 11px 13px 9px;
-  background: linear-gradient(180deg, var(--bg-2), var(--bg-1));
+  background: linear-gradient(180deg, var(--bg-3), var(--bg-1));
   border-bottom: 1px solid var(--line-soft);
 }
 .tk-hud-icon {
@@ -369,7 +500,7 @@ html, body {
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
 }
-.tk-hud-icon svg { width: 14px; height: 14px; stroke: var(--sig-bright); }
+.tk-hud-icon svg { width: 14px; height: 14px; stroke: var(--sig-bright); fill: none; }
 .tk-hud-title {
   font-size: 12.5px; font-weight: 600;
   color: var(--text);
@@ -397,10 +528,9 @@ html, body {
   font-weight: 800; font-size: 25px;
   color: var(--sig-bright);
   letter-spacing: .02em;
-  text-shadow: 0 0 18px var(--sig-glow);
   font-variant-numeric: tabular-nums;
 }
-.tk-hud-timer.tk-warn { color: #f27a6f; text-shadow: 0 0 18px rgba(225,75,63,.5); animation: blink .9s ease-in-out infinite; }
+.tk-hud-timer.tk-warn { color: #f27a6f; animation: blink .9s ease-in-out infinite; }
 .tk-hud-pay {
   font-family: 'JetBrains Mono', monospace;
   font-size: 10.5px;
@@ -448,9 +578,11 @@ html, body {
 #tkToast.tk-err { border-left-color: var(--red); color: #f2a39c; }
 #tkToast.tk-ok  { border-left-color: var(--green); color: #a9dcae; }
 
-@media (max-width: 900px) {
-  #cargoPanel { width: 92vw; min-width: unset; height: 86vh; }
-  .tk-list-head, .tk-row { grid-template-columns: 30px 1fr 100px 108px; }
+@media (max-width: 980px) {
+  #cargoPanel { width: 94vw; min-width: unset; height: 88vh; }
+  .tk-body { flex-direction: column; overflow-y: auto; }
+  .tk-list-col, .tk-detail-col { flex: none; }
+  .tk-list-wrap { max-height: 320px; }
 }
 </style>
 </head>
@@ -460,37 +592,45 @@ html, body {
 <div id="cargoPanel">
   <div class="tk-head">
     <div class="tk-head-badge">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
         <rect x="1" y="7" width="14" height="10"/><path d="M15 10h3l3 3v4h-6z"/>
         <circle cx="6" cy="19" r="2"/><circle cx="17.5" cy="19" r="2"/>
       </svg>
     </div>
+    <div class="tk-head-div"></div>
     <div class="tk-head-text">
-      <div class="tk-head-title">Диспетчерская</div>
-      <div class="tk-head-sub"><span class="dot"></span>ГРУЗОВЫЕ ПЕРЕВОЗКИ · ОНЛАЙН</div>
+      <div class="tk-head-title">Дальнобойщик</div>
+      <div class="tk-head-sub">Работай. Зарабатывай. Развивайся.</div>
     </div>
-    <button class="tk-close" id="tkCloseBtn" title="Закрыть (ESC)">✕</button>
+    <div class="tk-head-right">
+      <div class="tk-esc-badge">ESC</div>
+      <button class="tk-close" id="tkCloseBtn" title="Закрыть (ESC)">✕</button>
+    </div>
   </div>
 
-  <div class="tk-status-row tk-free" id="tkStatusRow">
-    <div class="tk-status-mark"></div>
-    <div class="tk-status-text" id="tkStatusText">НАРЯДОВ В РАБОТЕ: НЕТ</div>
+  <div class="tk-tabs">
+    <div class="tk-tab tk-tab-active">
+      <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      Доступные заказы
+    </div>
   </div>
 
-  <div class="tk-list-head">
-    <div>№</div>
-    <div>ГРУЗ / ПУНКТ</div>
-    <div>СУММА</div>
-    <div>ДЕЙСТВИЕ</div>
-  </div>
+  <div class="tk-body">
+    <!-- ---------- левая колонка: список ---------- -->
+    <div class="tk-list-col">
+      <div class="tk-list-wrap" id="tkList">
+        <!-- заполняется из JS -->
+      </div>
+      <div class="tk-list-foot">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span id="tkFootNote">Заказы обновляются каждые 15 минут</span>
+      </div>
+    </div>
 
-  <div class="tk-list-wrap" id="tkList">
-    <!-- заполняется из JS -->
-  </div>
-
-  <div class="tk-foot">
-    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-    В работе один наряд на весь парк · новое распределение каждые 30 минут
+    <!-- ---------- правая колонка: карточка выбранного заказа ---------- -->
+    <div class="tk-detail-col" id="tkDetailCol">
+      <!-- заполняется из JS -->
+    </div>
   </div>
 </div>
 
@@ -498,7 +638,7 @@ html, body {
 <div id="deliveryHud">
   <div class="tk-hud-top">
     <div class="tk-hud-icon">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
       </svg>
     </div>
@@ -528,13 +668,17 @@ html, body {
      trucker:show                      открыть окно
      trucker:hide                      закрыть окно
 
-     trucker:state   json              состояние текущего наряда, присылается:
+     trucker:state   json              состояние текущих нарядов, присылается:
                                         - в ответ на trucker:requestState
                                         - всем игрокам сразу после того, как кто-то взял заказ
                                         - после завершения/срыва наряда (разблокировка точки)
-       json:
+       json (актуальный формат — несколько нарядов одновременно):
+       { "orders": [
+           { "id": 7,  "price": 3482, "takenByMe": false, "takenByOther": false },
+           { "id": 9,  "price": 2100, "takenByMe": true,  "takenByOther": false }
+         ] }
+       Также поддерживается старый формат с одним нарядом:
        { "activeId": 7, "price": 3482, "takenByMe": false, "takenByOther": true }
-       activeId = 0, если в данный момент ни один наряд не выдан.
        price считает сервер — клиент только показывает присланное число.
 
      trucker:delivery:start   json     прицеп реально выдан игроку, рисуем левую панель
@@ -559,7 +703,7 @@ html, body {
    КЛИЕНТ -> СЕРВЕР (cef.emit):
 
      trucker:requestState   —           спросить текущее состояние (шлём при каждом открытии окна)
-     trucker:take   pointId             жмём "взять" по конкретной точке
+     trucker:take   pointId             жмём "Взять заказ" по выбранной точке
      trucker:close  —                   окно закрыто (ESC/крестик)
 
    -------------------------------------------------------------------
@@ -569,22 +713,22 @@ html, body {
    ===================================================================== */
 
 const POINTS = [
-  { id: 1,  title: 'Бар — поставка товара',          place: 'БАР',                 min: 1000, max: 1950 },
-  { id: 2,  title: 'Автозапчасти в гараж',            place: 'АРЗАМАС / ГАРАЖ',     min: 2000, max: 3200 },
-  { id: 3,  title: 'Товар для секонд-хенда',          place: 'АРЗАМАС / С-Х',       min: 1650, max: 2450 },
-  { id: 4,  title: 'Автозапчасти в автосалон',        place: 'АРЗАМАС / САЛОН',     min: 2540, max: 4750 },
-  { id: 5,  title: 'Автозапчасти в автосервис',       place: 'АРЗАМАС / СЕРВИС',    min: 2590, max: 4900 },
-  { id: 6,  title: 'Продукты в магазин',              place: 'АРЗАМАС',             min: 1950, max: 2150 },
-  { id: 7,  title: 'Кирки для шахты',                 place: 'АРЗАМАС / ШАХТА',     min: 2950, max: 4100 },
-  { id: 8,  title: 'Картонная тара для грузчиков',    place: 'СКЛАД',               min: 1590, max: 1850 },
-  { id: 9,  title: 'Еда для ларька',                  place: 'ЛАРЁК',               min: 1800, max: 2500 },
-  { id: 10, title: 'Тюнинг-оборудование',             place: 'ЮЖНЫЙ',               min: 2950, max: 5300 },
-  { id: 11, title: 'Запчасти для трактора',           place: 'ФЕРМА',               min: 2458, max: 4500 },
-  { id: 12, title: 'Еда для ларька',                  place: 'ЛАРЁК',               min: 1350, max: 1650 },
-  { id: 13, title: 'Песок для футбольного поля',      place: 'СТАДИОН',             min: 2420, max: 3100 },
-  { id: 14, title: 'Оборудование для мастеров',       place: 'МАСТЕРСКАЯ',          min: 3300, max: 4050 },
-  { id: 15, title: 'Автозапчасти для гаражей',        place: 'ГАРАЖНЫЙ КООП.',      min: 3950, max: 4650 },
-  { id: 16, title: 'Оборудование для завода',         place: 'ЗАВОД',               min: 3150, max: 4300 },
+  { id: 1,  title: 'Бар — поставка товара',          from: 'БАР',               to: 'АРЗАМАС',         icon: '🍺', min: 1000, max: 1950, eta: 18 },
+  { id: 2,  title: 'Автозапчасти в гараж',            from: 'ЮЖНЫЙ',             to: 'АРЗАМАС / ГАРАЖ', icon: '🔧', min: 2000, max: 3200, eta: 26 },
+  { id: 3,  title: 'Товар для секонд-хенда',          from: 'АРЗАМАС',           to: 'С-ХЕНД',          icon: '👕', min: 1650, max: 2450, eta: 20 },
+  { id: 4,  title: 'Автозапчасти в автосалон',        from: 'ЮЖНЫЙ',             to: 'АВТОСАЛОН',       icon: '🚗', min: 2540, max: 4750, eta: 34 },
+  { id: 5,  title: 'Автозапчасти в автосервис',       from: 'ЮЖНЫЙ',             to: 'АВТОСЕРВИС',      icon: '⚙️', min: 2590, max: 4900, eta: 35 },
+  { id: 6,  title: 'Продукты в магазин',              from: 'АРЗАМАС',           to: 'ЮЖНЫЙ',           icon: '📦', min: 1950, max: 2150, eta: 25 },
+  { id: 7,  title: 'Кирки для шахты',                 from: 'АРЗАМАС',           to: 'ШАХТА',           icon: '⛏️', min: 2950, max: 4100, eta: 29 },
+  { id: 8,  title: 'Картонная тара для грузчиков',    from: 'СКЛАД',             to: 'ЮЖНЫЙ',           icon: '📦', min: 1590, max: 1850, eta: 21 },
+  { id: 9,  title: 'Еда для ларька',                  from: 'ЮЖНЫЙ',             to: 'ЛАРЁК',           icon: '🥫', min: 1800, max: 2500, eta: 23 },
+  { id: 10, title: 'Тюнинг-оборудование',             from: 'СКЛАД',             to: 'ЮЖНЫЙ',           icon: '🛠️', min: 2950, max: 5300, eta: 31 },
+  { id: 11, title: 'Запчасти для трактора',           from: 'АРЗАМАС',           to: 'ФЕРМА',           icon: '🚜', min: 2458, max: 4500, eta: 28 },
+  { id: 12, title: 'Еда для ларька',                  from: 'ЛЫТКАРИНО',        to: 'ЛАРЁК',           icon: '🥫', min: 1350, max: 1650, eta: 19 },
+  { id: 13, title: 'Песок для футбольного поля',      from: 'СКЛАД',             to: 'СТАДИОН',         icon: '🏟️', min: 2420, max: 3100, eta: 27 },
+  { id: 14, title: 'Оборудование для мастеров',       from: 'ЮЖНЫЙ',             to: 'МАСТЕРСКАЯ',      icon: '🧰', min: 3300, max: 4050, eta: 30 },
+  { id: 15, title: 'Автозапчасти для гаражей',        from: 'АРЗАМАС',           to: 'ГАРАЖНЫЙ КООП.',  icon: '🔩', min: 3950, max: 4650, eta: 33 },
+  { id: 16, title: 'Оборудование для завода',         from: 'ЮЖНЫЙ',             to: 'ЗАВОД',           icon: '🏭', min: 3150, max: 4300, eta: 32 },
 ];
 
 const $ = id => document.getElementById(id);
@@ -599,6 +743,9 @@ function parseJson(s, fb) {
 function findPoint(id) {
   return POINTS.find(p => p.id === Number(id)) || null;
 }
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
 
 const hasCef = typeof window.cef !== 'undefined' && window.cef && typeof window.cef.emit === 'function';
 function emit(ev) {
@@ -608,74 +755,162 @@ function emit(ev) {
 }
 function on(ev, fn) { if (hasCef) window.cef.on(ev, fn); }
 
-const state = { activeId: 0, price: 0, takenByMe: false, takenByOther: false };
+const state = { orders: {}, selectedId: 0 };
 const delivery = { running: false, pointId: 0, title: '', total: 0, left: 0, price: 0, handle: null };
 
-function renderList() {
-  $('tkList').innerHTML = POINTS.map(p => {
-    const active = state.activeId === p.id;
-    const priceCell = active
-      ? '<div class="tk-row-price">' + money(state.price) + '</div>'
-      : '<div class="tk-row-price tk-range">' + money(p.min) + '–' + money(p.max) + '</div>';
+/* orders: { [pointId]: { price, takenByMe, takenByOther } } — текущие доступные наряды.
+   Поддерживаются оба формата от сервера (см. applyState ниже):
+   - новый:  несколько нарядов { orders: [ { id/pointId, price, takenByMe, takenByOther }, ... ] }
+   - старый: один наряд { activeId, price, takenByMe, takenByOther } */
 
-    let actionCell;
-    if (active && state.takenByOther) {
-      actionCell = '<div class="tk-tag">В пути</div>';
-    } else if (active && state.takenByMe) {
-      actionCell = '<div class="tk-tag tk-tag-mine">Ваш наряд</div>';
-    } else if (active) {
-      actionCell = '<button class="tk-take-btn" data-take="' + p.id + '">Взять</button>';
+const ICON_ROUTE = '<svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const ICON_CLOCK = '<svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const ICON_STAR = '<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.8L6 21l1.6-7L2.2 9.2l7.1-.6z"/></svg>';
+const ICON_PIN_FROM = '<svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>';
+const ICON_PIN_TO = ICON_PIN_FROM;
+const ICON_ARROW = '<svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const ICON_COIN = '<svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5"/><path d="M12.5 4.3A5 5 0 1 1 15 13"/><path d="M6 8h4M8 6v4"/></svg>';
+const ICON_TIMER = '<svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>';
+const ICON_DOC = '<svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>';
+const ICON_TRUCK_BIG = '<svg viewBox="0 0 120 70" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="18" width="62" height="32" rx="2"/><path d="M66 28h18l16 14v8H66z"/><circle cx="24" cy="54" r="8"/><circle cx="88" cy="54" r="8"/><path d="M4 18h62M78 28v14"/></svg>';
+
+function rowClass(o, isSelected) {
+  let cls = 'tk-row';
+  if (isSelected) cls += ' tk-selected';
+  if (o && o.takenByMe) cls += ' tk-mine-row';
+  if (o && o.takenByOther) cls += ' tk-taken-row';
+  return cls;
+}
+
+function renderList() {
+  const activeEntries = POINTS.filter(p => !!state.orders[p.id]);
+
+  if (!activeEntries.length) {
+    $('tkList').innerHTML = '<div class="tk-empty">Сейчас нет доступных заказов.<br>Новые наряды появятся совсем скоро.</div>';
+    renderDetail();
+    return;
+  }
+
+  // если выбранного заказа больше нет в списке — выбираем первый доступный
+  if (!state.selectedId || !state.orders[state.selectedId]) {
+    state.selectedId = activeEntries[0].id;
+  }
+
+  $('tkList').innerHTML = activeEntries.map((p, idx) => {
+    const o = state.orders[p.id];
+    const isSelected = state.selectedId === p.id;
+    const isRecommended = idx === 0 && !o.takenByMe && !o.takenByOther;
+
+    let rightCell;
+    if (o.takenByOther) {
+      rightCell = '<div class="tk-row-tag tk-tag-other">В ПУТИ</div>';
+    } else if (o.takenByMe) {
+      rightCell = '<div class="tk-row-tag tk-tag-mine">ВАШ НАРЯД</div>';
     } else {
-      actionCell = '<button class="tk-take-btn" disabled>—</button>';
+      rightCell =
+        '<div class="tk-row-right">' +
+          '<div class="tk-row-price">' + money(o.price) + ' ₽</div>' +
+          '<div class="tk-row-time">' + ICON_CLOCK + '~ ' + p.eta + ' мин.</div>' +
+        '</div>';
     }
 
     return (
-      '<div class="tk-row' + (active ? ' tk-active-order' : '') + '">' +
-        '<div class="tk-row-num">' + String(p.id).padStart(2, '0') + '</div>' +
+      '<div class="' + rowClass(o, isSelected) + '" data-select="' + p.id + '">' +
+        (isRecommended ? '<div class="tk-badge-top">' + ICON_STAR + 'Рекомендуем</div>' : '') +
+        '<div class="tk-row-icon">' + p.icon + '</div>' +
         '<div class="tk-row-body">' +
-          '<div class="tk-row-title">' + p.title + '</div>' +
-          '<div class="tk-row-place">' + p.place + '</div>' +
+          '<div class="tk-row-title">' + escapeHtml(p.title) + '</div>' +
+          '<div class="tk-row-route">' + escapeHtml(p.from) + ICON_ROUTE + escapeHtml(p.to) + '</div>' +
         '</div>' +
-        priceCell +
-        actionCell +
+        rightCell +
       '</div>'
     );
   }).join('');
+
+  renderDetail();
 }
 
-function renderStatus() {
-  const row = $('tkStatusRow');
-  const txt = $('tkStatusText');
-  row.className = 'tk-status-row';
+function renderDetail() {
+  const col = $('tkDetailCol');
+  const p = findPoint(state.selectedId);
+  const o = p ? state.orders[p.id] : null;
 
-  if (!state.activeId) {
-    row.classList.add('tk-free');
-    txt.textContent = 'НАРЯДОВ В РАБОТЕ: НЕТ';
+  if (!p || !o) {
+    col.innerHTML = '<div class="tk-detail-empty">Выберите заказ слева,<br>чтобы увидеть детали маршрута.</div>';
     return;
   }
-  const p = findPoint(state.activeId);
-  const name = (p ? p.title : '№' + state.activeId).toUpperCase();
 
-  if (state.takenByMe) {
-    row.classList.add('tk-mine');
-    txt.innerHTML = 'В РАБОТЕ У ВАС: <b>' + name + '</b>';
-  } else if (state.takenByOther) {
-    row.classList.add('tk-taken');
-    txt.innerHTML = 'ЗАНЯТО: <b>' + name + '</b>';
+  let btnHtml;
+  if (o.takenByOther) {
+    btnHtml = '<button class="tk-take-btn" disabled>Заказ уже в пути</button>';
+  } else if (o.takenByMe) {
+    btnHtml = '<button class="tk-take-btn" disabled>Вы уже выполняете этот наряд</button>';
   } else {
-    row.classList.add('tk-free');
-    txt.innerHTML = 'СВОБОДНО: <b>' + name + '</b> — ' + money(state.price);
+    btnHtml =
+      '<button class="tk-take-btn" data-take="' + p.id + '">' +
+        '<svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="7" width="14" height="10"/><path d="M15 10h3l3 3v4h-6z"/><circle cx="6" cy="19" r="2"/><circle cx="17.5" cy="19" r="2"/></svg>' +
+        'Взять заказ' +
+      '</button>';
   }
+
+  col.innerHTML =
+    '<div class="tk-detail-photo">' +
+      '<div class="tk-detail-photo-corner">' + ICON_ROUTE + '</div>' +
+      '<div class="tk-detail-truck-icon">' + ICON_TRUCK_BIG + '</div>' +
+    '</div>' +
+    '<div class="tk-route-box">' +
+      '<div class="tk-route-pt tk-from">' + ICON_PIN_FROM +
+        '<div class="tk-route-pt-text"><div class="tk-route-pt-name">' + escapeHtml(p.from) + '</div><div class="tk-route-pt-label">Отправление</div></div>' +
+      '</div>' +
+      '<div class="tk-route-arrow">' + ICON_ARROW + '</div>' +
+      '<div class="tk-route-pt tk-to">' + ICON_PIN_TO +
+        '<div class="tk-route-pt-text"><div class="tk-route-pt-name">' + escapeHtml(p.to) + '</div><div class="tk-route-pt-label">Доставка</div></div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="tk-stats-box">' +
+      '<div class="tk-stat tk-stat-money">' +
+        '<div class="tk-stat-icon">' + ICON_COIN + '</div>' +
+        '<div><div class="tk-stat-label">Награда</div><div class="tk-stat-value">' + money(o.price) + ' ₽</div></div>' +
+      '</div>' +
+      '<div class="tk-stat tk-stat-time">' +
+        '<div class="tk-stat-icon">' + ICON_TIMER + '</div>' +
+        '<div><div class="tk-stat-label">Время на доставку</div><div class="tk-stat-value">~ ' + p.eta + ' мин.</div></div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="tk-desc-box">' + ICON_DOC +
+      '<div>' + escapeHtml(p.title) + '. Доставьте груз по указанному адресу в целости и в срок.</div>' +
+    '</div>' +
+    '<div class="tk-detail-spacer"></div>' +
+    btnHtml;
 }
 
 function applyState(json) {
   const d = parseJson(json, null);
   if (!d) return;
-  state.activeId = Number(d.activeId) || 0;
-  state.price = Number(d.price) || 0;
-  state.takenByMe = !!d.takenByMe;
-  state.takenByOther = !!d.takenByOther;
-  renderStatus();
+
+  const orders = {};
+
+  if (Array.isArray(d.orders)) {
+    /* актуальный формат: несколько активных нарядов одновременно */
+    d.orders.forEach(o => {
+      const id = Number(o.id != null ? o.id : o.pointId);
+      if (!id) return;
+      orders[id] = {
+        price: Number(o.price) || 0,
+        takenByMe: !!o.takenByMe,
+        takenByOther: !!o.takenByOther
+      };
+    });
+  } else if (d.activeId) {
+    /* старый формат: один активный наряд — оставлено для совместимости */
+    orders[Number(d.activeId)] = {
+      price: Number(d.price) || 0,
+      takenByMe: !!d.takenByMe,
+      takenByOther: !!d.takenByOther
+    };
+  }
+
+  state.orders = orders;
   renderList();
 }
 
@@ -693,8 +928,12 @@ function toast(msg, type) {
 }
 
 document.addEventListener('click', e => {
-  const btn = e.target.closest('[data-take]');
-  if (btn && !btn.disabled) { emit('trucker:take', btn.getAttribute('data-take')); return; }
+  const takeBtn = e.target.closest('[data-take]');
+  if (takeBtn && !takeBtn.disabled) { emit('trucker:take', takeBtn.getAttribute('data-take')); return; }
+
+  const rowEl = e.target.closest('[data-select]');
+  if (rowEl) { state.selectedId = Number(rowEl.getAttribute('data-select')); renderList(); return; }
+
   if (e.target.closest('#tkCloseBtn')) closeAndNotify();
 });
 document.addEventListener('keydown', e => {
@@ -731,7 +970,7 @@ function startDelivery(json) {
 
   $('tkHudTitle').textContent = delivery.title;
   const p = findPoint(delivery.pointId);
-  $('tkHudDestVal').textContent = p ? p.place : '—';
+  $('tkHudDestVal').textContent = p ? p.to : '—';
   $('tkHudPay').textContent = money(delivery.price);
   paintDelivery();
   $('deliveryHud').classList.add('tk-visible');
@@ -761,11 +1000,19 @@ on('trucker:delivery:finish', finishDelivery);
 on('trucker:error', m => toast(m || 'Ошибка', 'error'));
 
 renderList();
-renderStatus();
 
 if (!hasCef) {
   showPanel();
-  setTimeout(() => applyState(JSON.stringify({ activeId: 7, price: 3482, takenByMe: false, takenByOther: false })), 500);
+  setTimeout(() => applyState(JSON.stringify({
+    orders: [
+      { id: 6,  price: 1950, takenByMe: false, takenByOther: false },
+      { id: 16, price: 3420, takenByMe: false, takenByOther: false },
+      { id: 1,  price: 2780, takenByMe: false, takenByOther: false },
+      { id: 11, price: 3120, takenByMe: false, takenByOther: false },
+      { id: 8,  price: 1870, takenByMe: false, takenByOther: true  },
+      { id: 9,  price: 2100, takenByMe: true,  takenByOther: false }
+    ]
+  })), 500);
 }
 </script>
 </body>
