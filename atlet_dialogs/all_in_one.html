@@ -39,87 +39,129 @@ body {
 }
 .not-block {
     position: absolute;
-    left: 33%;
+    left: 27%;
     top: 0;
     height: 98%;
-    width: 33%;
+    width: 46%;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     align-items: center;
 }
+
+/* ============ notification card ============ */
+
 .notif {
-    width: 70%;
-    background: rgba(34, 33, 35, 0.8);
-    border-radius: 15px;
-    min-height: 6vh;
+    --accent: #ffb943;
+    --accent-soft: rgba(255, 185, 67, 0.20);
+
+    width: 92%;
+    min-height: 9vh;
     font-family: "TTNorms", sans-serif;
-    padding-left: 4vh;
-    padding-top: 1vh;
-    padding-bottom: 1vh;
-    padding-right: 1.5vh;
     white-space: normal;
-    margin-top: 1vh;
+    margin-top: 1.2vh;
     position: relative;
-    overflow: hidden;
     display: flex;
-    align-items: center;
-    animation: notifIn .25s ease forwards;
+    align-items: stretch;
+
+    background: linear-gradient(135deg, rgba(24, 25, 29, 0.95), rgba(13, 14, 17, 0.97));
+    border-radius: 4px;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    box-shadow:
+        0 12px 32px rgba(0, 0, 0, 0.45),
+        0 1px 0 rgba(255, 255, 255, 0.05) inset,
+        0 0 0 1px rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(8px);
+    overflow: hidden;
+
+    animation: notifIn .34s cubic-bezier(.22, 1, .36, 1) forwards;
 }
-.notif.hide { animation: notifOut .25s ease forwards; }
+.notif.hide { animation: notifOut .28s cubic-bezier(.4, 0, 1, 1) forwards; }
+
 @keyframes notifIn {
-    from { opacity: 0; transform: translateY(15px); }
-    to   { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translateX(32px) scale(.96); }
+    to   { opacity: 1; transform: translateX(0) scale(1); }
 }
 @keyframes notifOut {
-    from { opacity: 1; transform: translateY(0); }
-    to   { opacity: 0; transform: translateY(-15px); }
+    from { opacity: 1; transform: translateX(0) scale(1); max-height: 20vh; margin-top: 1.2vh; }
+    to   { opacity: 0; transform: translateX(32px) scale(.96); max-height: 0; margin-top: 0; }
+}
+
+/* accent edge */
+.notif::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--accent);
+    box-shadow: 0 0 14px 2px var(--accent);
+}
+
+/* faint diagonal sheen, reads as "designed", not "AI card" */
+.notif::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, var(--accent-soft) 0%, transparent 32%);
+    pointer-events: none;
+}
+
+.notif.red    { --accent: #e34f4f; --accent-soft: rgba(227, 79, 79, 0.18); }
+.notif.yellow { --accent: #ffb943; --accent-soft: rgba(255, 185, 67, 0.20); }
+.notif.green  { --accent: #6fcf5e; --accent-soft: rgba(111, 207, 94, 0.18); }
+
+.icon {
+    flex-shrink: 0;
+    width: 6.6vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 1vh;
+    position: relative;
+    z-index: 1;
+}
+.icon svg { display: block; width: 3.1vh; height: 3.1vh; }
+
+.notification {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1.4vh 2.2vh 1.4vh 0.6vh;
+    min-width: 0;
 }
 
 .not-title {
     text-transform: uppercase;
     font-weight: 700;
-    color: #fff;
-    font-size: 12px;
+    letter-spacing: 0.07em;
+    color: var(--accent);
+    font-size: 14px;
     line-height: 19px;
 }
 .not-text {
     font-weight: 500;
-    color: rgba(255, 255, 255, 0.8);
-    font-size: 12px;
-    line-height: 17px;
-    margin-top: 2px;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 15px;
+    line-height: 20px;
+    margin-top: 4px;
 }
-.notification { margin-left: 2.5vw; }
 
-.icon {
-    position: absolute;
-    left: 1.2vh;
-    top: 50%;
-    transform: translateY(-50%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-.icon svg { display: block; }
-
-.info-icon { width: 34px; height: 34px; filter: drop-shadow(0px 0px 10px rgba(255,185,67,0.45)); }
-.no-icon   { width: 26px; height: 26px; filter: drop-shadow(0px 0px 10px rgba(174,52,52,0.45)); }
-.good-icon { width: 34px; height: 34px; filter: drop-shadow(0px 0px 10px rgba(120,158,97,0.5)); }
-
+/* progress reads as a thin underline tick, not a dominating fill */
 .loading {
     position: absolute;
-    white-space: nowrap;
-    left: 0;
-    top: 0;
-    height: 100%;
-    border-radius: 15px;
+    left: 4px;
+    bottom: 0;
+    height: 3px;
+    background: var(--accent);
+    opacity: 0.7;
     transition: width linear;
+    z-index: 1;
 }
-.green  { background: rgba(120, 158, 97, 0.2); }
-.red    { background: rgba(174, 52, 52, 0.2); }
-.yellow { background: rgba(255, 185, 67, 0.2); }
 </style>
 </head>
 <body>
@@ -139,29 +181,29 @@ body {
 //  type: 0 = info (жёлтый), 1 = error (красный), 2 = success (зелёный)
 // ============================================================
 
-const TYPE_BAR   = { 0: 'yellow', 1: 'red',   2: 'green' };
-const TYPE_ICON  = { 0: 'info-icon', 1: 'no-icon', 2: 'good-icon' };
-const TYPE_SVG   = {
-    0: '<svg width="41" height="41" viewBox="0 0 41 41" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#clip0_1_37)"><path d="M20.2307 40.3842C16.7845 40.3842 13.9807 37.5804 13.9807 34.1342V21.6342C13.9807 18.1879 16.7845 15.3842 20.2307 15.3842C23.677 15.3842 26.4807 18.1879 26.4807 21.6342V34.1342C26.4807 37.5804 23.677 40.3842 20.2307 40.3842ZM20.2307 17.8842C18.163 17.8842 16.4807 19.5664 16.4807 21.6342V34.1342C16.4807 36.2019 18.163 37.8842 20.2307 37.8842C22.2985 37.8842 23.9807 36.2019 23.9807 34.1342V21.6342C23.9807 19.5664 22.2985 17.8842 20.2307 17.8842Z" fill="#FFB943"/><path d="M20.2307 12.8842C16.7845 12.8842 13.9807 10.0804 13.9807 6.63416C13.9807 3.18791 16.7845 0.384155 20.2307 0.384155C23.677 0.384155 26.4807 3.18791 26.4807 6.63416C26.4807 10.0804 23.677 12.8842 20.2307 12.8842ZM20.2307 2.88416C18.163 2.88416 16.4807 4.56642 16.4807 6.63416C16.4807 8.70189 18.163 10.3842 20.2307 10.3842C22.2984 10.3842 23.9807 8.70189 23.9807 6.63416C23.9807 4.56642 22.2984 2.88416 20.2307 2.88416Z" fill="#FFB943"/></g><defs><clipPath id="clip0_1_37"><rect width="40" height="40" fill="white" transform="translate(0.230713 0.384155)"/></clipPath></defs></svg>',
-    1: '<svg width="32" height="33" viewBox="0 0 32 33" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#clip0_1_34)"><path d="M18.83 16.7691L31.4136 4.1855C32.1954 3.40436 32.1954 2.13693 31.4136 1.35579C30.6318 0.573988 29.3657 0.573988 28.5839 1.35579L16.0003 13.9394L3.41606 1.35579C2.63426 0.573988 1.36816 0.573988 0.586354 1.35579C-0.195451 2.13693 -0.195451 3.40436 0.586354 4.1855L13.1706 16.7691L0.586354 29.3527C-0.195451 30.1338 -0.195451 31.4013 0.586354 32.1824C0.977257 32.5726 1.48957 32.7681 2.00121 32.7681C2.51285 32.7681 3.02516 32.5726 3.41606 32.1817L16.0003 19.5981L28.5839 32.1817C28.9748 32.5726 29.4871 32.7681 29.9988 32.7681C30.5104 32.7681 31.0227 32.5726 31.4136 32.1817C32.1954 31.4006 32.1954 30.1332 31.4136 29.352L18.83 16.7691Z" fill="#AE3434"/></g><defs><clipPath id="clip0_1_34"><rect width="32" height="32" fill="white" transform="translate(0 0.768433)"/></clipPath></defs></svg>',
-    2: '<svg width="60" height="61" viewBox="0 0 60 61" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#clip0_1_24)" filter="url(#filter0_d_1_24)"><path d="M30 10.3842C18.9723 10.3842 10 19.3557 10 30.3842C10 41.4126 18.9723 50.3842 30 50.3842C41.0277 50.3842 50 41.4126 50 30.3842C50 19.3557 41.0277 10.3842 30 10.3842ZM30 48.8457C19.8208 48.8457 11.5385 40.5634 11.5385 30.3842C11.5385 20.2049 19.8208 11.9226 30 11.9226C40.1792 11.9226 48.4615 20.2049 48.4615 30.3842C48.4615 40.5634 40.1792 48.8457 30 48.8457Z" fill="#789E61"/><path d="M39.4247 22.1811L27.6024 35.4811L20.4801 29.7834C20.1493 29.518 19.6639 29.5726 19.3993 29.9034C19.1339 30.2357 19.1878 30.7195 19.5193 30.9849L27.2116 37.1388C27.3531 37.2518 27.5231 37.3072 27.6924 37.3072C27.9047 37.3072 28.1162 37.2195 28.2678 37.0488L40.5754 23.2026C40.8578 22.8857 40.8293 22.3988 40.5116 22.1172C40.1931 21.8341 39.7078 21.8626 39.4247 22.1811Z" fill="#789E61"/></g><defs><filter id="filter0_d_1_24" x="0" y="0.384155" width="60" height="60" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/><feOffset/><feGaussianBlur stdDeviation="5"/><feColorMatrix type="matrix" values="0 0 0 0 0.470588 0 0 0 0 0.619608 0 0 0 0 0.380392 0 0 0 0.5 0"/><feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_1_24"/><feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_1_24" result="shape"/></filter><clipPath id="clip0_1_24"><rect width="40" height="40" fill="white" transform="translate(10 10.3842)"/></clipPath></defs></svg>'
+const TYPE_CLASS = { 0: 'yellow', 1: 'red', 2: 'green' };
+const TYPE_SVG = {
+    0: '<svg viewBox="0 0 41 41" fill="none" xmlns="http://www.w3.org/2000/svg"><g><path d="M20.2307 40.3842C16.7845 40.3842 13.9807 37.5804 13.9807 34.1342V21.6342C13.9807 18.1879 16.7845 15.3842 20.2307 15.3842C23.677 15.3842 26.4807 18.1879 26.4807 21.6342V34.1342C26.4807 37.5804 23.677 40.3842 20.2307 40.3842ZM20.2307 17.8842C18.163 17.8842 16.4807 19.5664 16.4807 21.6342V34.1342C16.4807 36.2019 18.163 37.8842 20.2307 37.8842C22.2985 37.8842 23.9807 36.2019 23.9807 34.1342V21.6342C23.9807 19.5664 22.2985 17.8842 20.2307 17.8842Z" fill="#FFB943"/><path d="M20.2307 12.8842C16.7845 12.8842 13.9807 10.0804 13.9807 6.63416C13.9807 3.18791 16.7845 0.384155 20.2307 0.384155C23.677 0.384155 26.4807 3.18791 26.4807 6.63416C26.4807 10.0804 23.677 12.8842 20.2307 12.8842ZM20.2307 2.88416C18.163 2.88416 16.4807 4.56642 16.4807 6.63416C16.4807 8.70189 18.163 10.3842 20.2307 10.3842C22.2984 10.3842 23.9807 8.70189 23.9807 6.63416C23.9807 4.56642 22.2984 2.88416 20.2307 2.88416Z" fill="#FFB943"/></g></svg>',
+    1: '<svg viewBox="0 0 32 33" fill="none" xmlns="http://www.w3.org/2000/svg"><g><path d="M18.83 16.7691L31.4136 4.1855C32.1954 3.40436 32.1954 2.13693 31.4136 1.35579C30.6318 0.573988 29.3657 0.573988 28.5839 1.35579L16.0003 13.9394L3.41606 1.35579C2.63426 0.573988 1.36816 0.573988 0.586354 1.35579C-0.195451 2.13693 -0.195451 3.40436 0.586354 4.1855L13.1706 16.7691L0.586354 29.3527C-0.195451 30.1338 -0.195451 31.4013 0.586354 32.1824C0.977257 32.5726 1.48957 32.7681 2.00121 32.7681C2.51285 32.7681 3.02516 32.5726 3.41606 32.1817L16.0003 19.5981L28.5839 32.1817C28.9748 32.5726 29.4871 32.7681 29.9988 32.7681C30.5104 32.7681 31.0227 32.5726 31.4136 32.1817C32.1954 31.4006 32.1954 30.1332 31.4136 29.352L18.83 16.7691Z" fill="#E34F4F"/></g></svg>',
+    2: '<svg viewBox="0 0 60 61" fill="none" xmlns="http://www.w3.org/2000/svg"><g><path d="M30 10.3842C18.9723 10.3842 10 19.3557 10 30.3842C10 41.4126 18.9723 50.3842 30 50.3842C41.0277 50.3842 50 41.4126 50 30.3842C50 19.3557 41.0277 10.3842 30 10.3842ZM30 48.8457C19.8208 48.8457 11.5385 40.5634 11.5385 30.3842C11.5385 20.2049 19.8208 11.9226 30 11.9226C40.1792 11.9226 48.4615 20.2049 48.4615 30.3842C48.4615 40.5634 40.1792 48.8457 30 48.8457Z" fill="#6FCF5E"/><path d="M39.4247 22.1811L27.6024 35.4811L20.4801 29.7834C20.1493 29.518 19.6639 29.5726 19.3993 29.9034C19.1339 30.2357 19.1878 30.7195 19.5193 30.9849L27.2116 37.1388C27.3531 37.2518 27.5231 37.3072 27.6924 37.3072C27.9047 37.3072 28.1162 37.2195 28.2678 37.0488L40.5754 23.2026C40.8578 22.8857 40.8293 22.3988 40.5116 22.1172C40.1931 21.8341 39.7078 21.8626 39.4247 22.1811Z" fill="#6FCF5E"/></g></svg>'
 };
 
 const block = document.getElementById('notBlock');
 
 function showNotify(data) {
-    const type = (data.type in TYPE_BAR) ? data.type : 0;
+    const type = (data.type in TYPE_CLASS) ? data.type : 0;
+    const cls = TYPE_CLASS[type];
     const duration = data.duration || 4000;
 
     const el = document.createElement('div');
-    el.className = 'notif';
+    el.className = 'notif ' + cls;
     el.innerHTML =
-        '<div class="loading ' + TYPE_BAR[type] + '" style="width:100%"></div>' +
-        '<div class="icon ' + TYPE_ICON[type] + '">' + TYPE_SVG[type] + '</div>' +
+        '<div class="icon">' + TYPE_SVG[type] + '</div>' +
         '<div class="notification">' +
             '<div class="not-title"></div>' +
             '<div class="not-text"></div>' +
-        '</div>';
+        '</div>' +
+        '<div class="loading" style="width:100%"></div>';
 
     el.querySelector('.not-title').textContent = data.title || '';
     el.querySelector('.not-text').textContent  = data.text  || '';
@@ -176,7 +218,7 @@ function showNotify(data) {
 
     setTimeout(() => {
         el.classList.add('hide');
-        setTimeout(() => el.remove(), 300);
+        setTimeout(() => el.remove(), 280);
     }, duration);
 }
 
