@@ -180,14 +180,36 @@ function showNotify(data) {
     }, duration);
 }
 
+// ── ВРЕМЕННЫЙ визуальный отладчик (убрать после диагностики) ──
+const dbg = document.createElement('div');
+dbg.style.cssText = 'position:fixed;top:0;left:0;z-index:99999;background:rgba(0,0,0,0.85);color:#0f0;font:12px monospace;padding:8px;max-width:90vw;max-height:40vh;overflow:auto;white-space:pre-wrap;';
+document.body.appendChild(dbg);
+function dbgLog(msg) {
+    const line = document.createElement('div');
+    line.textContent = '[' + new Date().toLocaleTimeString() + '] ' + msg;
+    dbg.appendChild(line);
+    while (dbg.children.length > 30) dbg.removeChild(dbg.firstChild);
+}
+
+dbgLog('script loaded, typeof cef = ' + typeof cef);
+
 if (typeof cef !== 'undefined') {
+    dbgLog('cef object exists, subscribing to push_notify_good...');
     cef.on('push_notify_good', function(json) {
+        dbgLog('EVENT RECEIVED: ' + json);
         try {
-            showNotify(JSON.parse(json));
+            const data = JSON.parse(json);
+            dbgLog('JSON parsed OK, calling showNotify...');
+            showNotify(data);
+            dbgLog('showNotify() called successfully');
         } catch (e) {
+            dbgLog('ERROR: ' + e.message);
             console.log('[Notify][ERROR] bad json:', json, e);
         }
     });
+    dbgLog('subscribed OK');
+} else {
+    dbgLog('cef is UNDEFINED - plugin API not available in this context!');
 }
 
 // DEV-превью (закомментировано, раскомментируй для локальной проверки в браузере):
