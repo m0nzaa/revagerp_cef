@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>McDonald's Courier</title>
+<style>
+  :root{
+    --bg: #121212;
+    --panel: #1b1b1b;
+    --panel-2: #1f1f1f;
+    --border: #2b2b2b;
+    --text: #f2f2f2;
+    --text-dim: #9a9a9a;
+    --yellow: #ffc72c;
+    --yellow-dark: #d9a600;
+    --red: #da291c;
+    --busy: #c0392b;
+  }
+  *{ box-sizing: border-box; }
+  html,body{
+    margin:0; padding:0; height:100%;
+    background: var(--bg);
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--text);
+  }
+  body{
+    display:flex;
+    width: 1031px;
+    height: 680px;
+    overflow:hidden;
+  }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar{
+    width: 176px;
+    flex-shrink:0;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display:flex;
+    flex-direction:column;
+    padding: 22px 16px;
+  }
+  .brand{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    margin-bottom: 26px;
+  }
+  .brand-logo{
+    width: 50px; height: 50px;
+    margin-bottom: 6px;
+  }
+  .brand-name{
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .nav{
+    display:flex;
+    flex-direction:column;
+    gap: 6px;
+  }
+  .nav-item{
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--text-dim);
+    cursor: pointer;
+    user-select:none;
+  }
+  .nav-item svg{ width:18px; height:18px; flex-shrink:0; stroke: var(--text-dim); }
+  .nav-item:hover{ background:#242424; color:#ddd; }
+  .nav-item:hover svg{ stroke:#ddd; }
+  .nav-item.active{
+    background: var(--yellow);
+    color: #1a1a1a;
+    font-weight: 600;
+  }
+  .nav-item.active svg{ stroke:#1a1a1a; }
+
+  .sidebar-spacer{ flex:1; }
+
+  /* ===== MAIN ===== */
+  .main{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+  }
+  .topbar{
+    height: 76px;
+    flex-shrink:0;
+    border-bottom: 1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    padding: 0 28px;
+  }
+  .user-chip{
+    display:flex;
+    align-items:center;
+    gap: 10px;
+  }
+  .avatar{
+    width: 34px; height:34px;
+    border-radius:50%;
+    background: #3a3a3a;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .avatar svg{ width:18px; height:18px; stroke:#c7c7c7; }
+  .user-name{
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+
+  .content{
+    flex:1;
+    padding: 24px 28px;
+    overflow:hidden;
+  }
+  .page{ height:100%; display:none; flex-direction:column; }
+  .page.visible{ display:flex; }
+
+  .panel{
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    height: 100%;
+    display:flex;
+    flex-direction:column;
+  }
+  .panel-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom: 18px;
+  }
+  .panel-title{
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .panel-sub{
+    font-size: 12.5px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+  .next-refresh{
+    font-size: 12.5px;
+    color: var(--text-dim);
+  }
+  .next-refresh b{ color:#ddd; }
+
+  .orders{
+    display:flex;
+    flex-direction:column;
+    gap: 14px;
+    overflow-y:auto;
+    padding-right:4px;
+  }
+  .order-card{
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .order-card.featured{
+    border-color: var(--yellow);
+  }
+  .order-card.busy{
+    opacity: .6;
+  }
+  .order-top{
+    display:flex;
+    align-items:center;
+    gap: 14px;
+  }
+  .order-icon{
+    width: 54px; height:54px;
+    border-radius:10px;
+    background:#141414;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+    font-size: 25px;
+  }
+  .order-info{ flex:1; min-width:0; }
+  .order-id{
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .order-meta{
+    display:flex;
+    align-items:center;
+    gap: 5px;
+    font-size: 12.5px;
+    color: var(--text-dim);
+    margin-bottom: 2px;
+  }
+  .order-meta svg{ width:12px; height:12px; stroke:var(--text-dim); flex-shrink:0; }
+  .order-price-wrap{
+    text-align:right;
+    flex-shrink:0;
+  }
+  .order-price{
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .order-time{
+    font-size: 12.5px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .order-action{
+    margin-top: 14px;
+    width:100%;
+    padding: 11px;
+    border-radius: 9px;
+    text-align:center;
+    font-size: 14px;
+    font-weight: 700;
+    border: none;
+    cursor:pointer;
+    font-family: inherit;
+    background: #2e2e2e;
+    color: #bdbdbd;
+  }
+  .order-action.primary{
+    background: var(--yellow);
+    color: #1a1a1a;
+  }
+  .order-action.primary:hover{ background: var(--yellow-dark); }
+  .order-action:disabled{
+    cursor: default;
+    background: #262626;
+    color: #7a7a7a;
+  }
+  .order-action.mine{
+    background: var(--red);
+    color: #fff;
+  }
+  .order-action.mine:hover{ background:#b8241a; }
+
+  .busy-tag{
+    margin-top: 14px;
+    width:100%;
+    padding: 10px;
+    border-radius: 9px;
+    text-align:center;
+    font-size: 13px;
+    font-weight: 600;
+    background: #2a1716;
+    color: #e08a84;
+    border: 1px solid #4a241f;
+  }
+
+  .empty-orders{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color: var(--text-dim);
+    font-size: 14px;
+    text-align:center;
+  }
+
+  /* ===== STATS PAGE ===== */
+  .stats-empty{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap: 10px;
+  }
+  .stats-empty svg{ width:46px; height:46px; stroke:#4a4a4a; }
+  .stats-empty-title{
+    font-size: 15px;
+    font-weight: 600;
+    color: #ababab;
+  }
+  .stats-empty-sub{
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  .stats-list{
+    display:flex;
+    flex-direction:column;
+    gap: 10px;
+    overflow-y:auto;
+  }
+  .stats-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 16px;
+    font-size: 13.5px;
+  }
+  .stats-row-left{
+    display:flex;
+    flex-direction:column;
+    gap: 2px;
+  }
+  .stats-row-id{ font-weight:700; }
+  .stats-row-sub{ color: var(--text-dim); font-size:12px; }
+  .stats-row-price{ font-weight:700; color:#8fe0a8; }
+</style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="brand">
+      <svg class="brand-logo" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="mArch" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffd43b"/>
+            <stop offset="100%" stop-color="#ffb703"/>
+          </linearGradient>
+        </defs>
+        <path d="M34 178
+                 C34 120 36 60 46 34
+                 C52 18 62 18 66 34
+                 C72 56 74 92 78 110
+                 C82 92 90 46 97 30
+                 C100 22 100 22 103 30
+                 C110 46 118 92 122 110
+                 C126 92 128 56 134 34
+                 C138 18 148 18 154 34
+                 C164 60 166 120 166 178
+                 L146 178
+                 C146 140 145 90 140 64
+                 C136 80 128 118 122 136
+                 C119 145 101 145 98 136
+                 C93 120 88 94 85 78
+                 C82 94 77 120 72 136
+                 C69 145 51 145 48 136
+                 C42 118 34 80 30 64
+                 C25 90 24 140 24 178 Z"
+              fill="url(#mArch)"/>
+      </svg>
+      <div class="brand-name">McDonald's</div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-item active" data-page="orders">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0Z"/><path d="M15 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0Z"/><path d="M5 17H3v-5l2-5h9l4 5h2v5h-2"/><path d="M9 7V5h4v2"/></svg>
+        <span>Заказы</span>
+      </div>
+      <div class="nav-item" data-page="stats">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="4" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="20" y1="20" x2="20" y2="14"/></svg>
+        <span>Статистика</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-spacer"></div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="user-chip">
+        <div class="avatar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg>
+        </div>
+        <div class="user-name" id="playerName">John_Doe</div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ORDERS PAGE -->
+      <div class="page visible" id="page-orders">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Доступные заказы</div>
+              <div class="panel-sub">Список обновляется автоматически</div>
+            </div>
+            <div class="next-refresh">Обновление через <b id="refreshCountdown">5:00</b></div>
+          </div>
+          <div class="orders" id="ordersList"></div>
+        </div>
+      </div>
+
+      <!-- STATS PAGE -->
+      <div class="page" id="page-stats">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Статистика</div>
+          </div>
+          <div id="statsContent" class="stats-empty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="4" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="20" y1="20" x2="20" y2="14"/></svg>
+            <div class="stats-empty-title">Пока тут нет статистики</div>
+            <div class="stats-empty-sub">Доставленные заказы будут появляться здесь</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+/* =========================================================================
+   ДАННЫЕ ЗАКАЗОВ
+   Каждый заказ: { id, icon, restaurant, address, price, time, status }
+   status: "available" | "mine" | "busy"
+   takenBy: ник игрока, который взял заказ (для статуса "busy")
+   ========================================================================= */
+
+let orders = [
+  { id: 8934, icon: "🍔", restaurant: "McDonald's", address: "ул. Ленина, 42",    price: 450, time: "6 мин",  status: "available", takenBy: null },
+  { id: 8933, icon: "🥤", restaurant: "McDonald's", address: "ул. Советская, 17", price: 380, time: "7 мин",  status: "available", takenBy: null },
+  { id: 8932, icon: "🍟", restaurant: "McDonald's", address: "ул. Победы, 5",     price: 320, time: "8 мин",  status: "available", takenBy: null },
+];
+
+let completedOrders = []; // сюда попадают доставленные заказы для статистики
+
+const REFRESH_INTERVAL_MS = 5 * 60 * 1000; // 5 минут
+let refreshTimer = REFRESH_INTERVAL_MS;
+
+const ordersListEl = document.getElementById('ordersList');
+const refreshCountdownEl = document.getElementById('refreshCountdown');
+const statsContentEl = document.getElementById('statsContent');
+
+function formatCountdown(ms){
+  const totalSec = Math.max(0, Math.ceil(ms / 1000));
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return m + ":" + String(s).padStart(2, "0");
+}
+
+function renderOrders(){
+  if(orders.length === 0){
+    ordersListEl.innerHTML = '<div class="empty-orders">Сейчас нет доступных заказов</div>';
+    return;
+  }
+
+  ordersListEl.innerHTML = orders.map((o, idx) => {
+    const isFeatured = idx === 0;
+    const cardClasses = "order-card" + (isFeatured ? " featured" : "") + (o.status === "busy" ? " busy" : "");
+
+    let actionHtml = "";
+    if(o.status === "available"){
+      actionHtml = `<button class="order-action ${isFeatured ? 'primary' : ''}" onclick="takeOrder(${o.id})">Принять заказ</button>`;
+    } else if(o.status === "mine"){
+      actionHtml = `<button class="order-action mine" onclick="completeOrder(${o.id})">Завершить доставку</button>`;
+    } else if(o.status === "busy"){
+      actionHtml = `<div class="busy-tag">Заказ в процессе доставки другим игроком${o.takenBy ? " (" + o.takenBy + ")" : ""}</div>`;
+    }
+
+    return `
+      <div class="${cardClasses}" data-order-id="${o.id}">
+        <div class="order-top">
+          <div class="order-icon">${o.icon}</div>
+          <div class="order-info">
+            <div class="order-id">Заказ №${o.id}</div>
+            <div class="order-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 21c-4-4-7-7.5-7-11a7 7 0 0 1 14 0c0 3.5-3 7-7 11Z"/></svg> ${o.restaurant}</div>
+            <div class="order-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 21c-4-4-7-7.5-7-11a7 7 0 0 1 14 0c0 3.5-3 7-7 11Z"/></svg> ${o.address}</div>
+          </div>
+          <div class="order-price-wrap">
+            <div class="order-price">${o.price} ₽</div>
+            <div class="order-time">≈ ${o.time}</div>
+          </div>
+        </div>
+        ${actionHtml}
+      </div>
+    `;
+  }).join("");
+}
+
+function renderStats(){
+  if(completedOrders.length === 0){
+    statsContentEl.className = "stats-empty";
+    statsContentEl.innerHTML = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="4" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="20" y1="20" x2="20" y2="14"/></svg>
+      <div class="stats-empty-title">Пока тут нет статистики</div>
+      <div class="stats-empty-sub">Доставленные заказы будут появляться здесь</div>
+    `;
+    return;
+  }
+
+  statsContentEl.className = "stats-list";
+  statsContentEl.innerHTML = completedOrders.map(o => `
+    <div class="stats-row">
+      <div class="stats-row-left">
+        <div class="stats-row-id">Заказ №${o.id}</div>
+        <div class="stats-row-sub">${o.address}</div>
+      </div>
+      <div class="stats-row-price">+${o.price} ₽</div>
+    </div>
+  `).join("");
+}
+
+/* ===== ДЕЙСТВИЯ С ЗАКАЗАМИ (вызываются из UI, дергай отсюда свой CEF-мост) ===== */
+
+function takeOrder(orderId){
+  const order = orders.find(o => o.id === orderId);
+  if(!order || order.status !== "available") return;
+
+  order.status = "mine";
+
+  // Сюда вставляешь вызов на сервер SAMP, например:
+  // SendAsyncData("courier:takeOrder", orderId);
+
+  renderOrders();
+}
+
+function completeOrder(orderId){
+  const idx = orders.findIndex(o => o.id === orderId);
+  if(idx === -1) return;
+
+  const order = orders[idx];
+  completedOrders.unshift(order);
+  orders.splice(idx, 1);
+
+  // Сюда вставляешь вызов на сервер SAMP, например:
+  // SendAsyncData("courier:completeOrder", orderId);
+
+  renderOrders();
+  renderStats();
+}
+
+/* Вызывается, когда СЕРВЕР сообщает, что заказ забрал другой игрок */
+function markOrderBusy(orderId, takenByName){
+  const order = orders.find(o => o.id === orderId);
+  if(!order) return;
+  order.status = "busy";
+  order.takenBy = takenByName || null;
+  renderOrders();
+}
+
+/* Полная замена списка заказов с сервера (например, при обновлении раз в 5 минут) */
+function setOrders(newOrders){
+  orders = newOrders;
+  renderOrders();
+}
+
+function setPlayerName(name){
+  document.getElementById('playerName').textContent = name;
+}
+
+/* ===== НАВИГАЦИЯ ===== */
+
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    item.classList.add('active');
+
+    const target = item.dataset.page;
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('visible'));
+    document.getElementById('page-' + target).classList.add('visible');
+  });
+});
+
+/* ===== АВТООБНОВЛЕНИЕ СПИСКА КАЖДЫЕ 5 МИНУТ ===== */
+
+function tickRefresh(){
+  refreshTimer -= 1000;
+  if(refreshTimer <= 0){
+    refreshTimer = REFRESH_INTERVAL_MS;
+    // Сюда вставляешь запрос нового списка заказов с сервера, например:
+    // SendAsyncData("courier:requestOrders");
+    // Пока запрос не настроен — просто сбрасываем таймер, список обновит сервер через setOrders()
+  }
+  refreshCountdownEl.textContent = formatCountdown(refreshTimer);
+}
+setInterval(tickRefresh, 1000);
+
+/* ===== ПРИЁМ СООБЩЕНИЙ ИЗ КЛИЕНТА SAMP (CEF мост) =====
+   Пример вызова с твоей стороны:
+     window.postMessage({type: "setPlayerName", name: "Nick_Surname"})
+     window.postMessage({type: "setOrders", orders: [...]})
+     window.postMessage({type: "orderTaken", orderId: 8934, takenBy: "Someone_Else"})
+     window.postMessage({type: "orderReleased", orderId: 8934})
+*/
+window.addEventListener('message', function(e){
+  const data = e.data;
+  if(!data || !data.type) return;
+
+  if(data.type === 'setPlayerName'){
+    setPlayerName(data.name);
+  }
+  if(data.type === 'setOrders'){
+    setOrders(data.orders);
+  }
+  if(data.type === 'orderTaken'){
+    markOrderBusy(data.orderId, data.takenBy);
+  }
+  if(data.type === 'orderReleased'){
+    const order = orders.find(o => o.id === data.orderId);
+    if(order){ order.status = "available"; order.takenBy = null; renderOrders(); }
+  }
+});
+
+/* ===== ИНИЦИАЛИЗАЦИЯ ===== */
+renderOrders();
+renderStats();
+</script>
+</body>
+</html>
