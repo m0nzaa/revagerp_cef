@@ -17,18 +17,56 @@
     --busy: #c0392b;
   }
   *{ box-sizing: border-box; }
+
+  /* ВАЖНО: html/body теперь на весь экран и ПОЛНОСТЬЮ прозрачны.
+     Раньше body был непрозрачным фиксированным блоком 1031x680,
+     из-за чего страница "съедала" весь вьюпорт сплошным цветом
+     и пряталась где-то не по центру / обрезалась. */
   html,body{
-    margin:0; padding:0; height:100%;
-    background: var(--bg);
+    margin:0; padding:0;
+    width:100%; height:100%;
+    background: transparent;
     font-family: "Segoe UI", Roboto, Arial, sans-serif;
     color: var(--text);
-  }
-  body{
-    display:flex;
-    width: 1031px;
-    height: 680px;
     overflow:hidden;
   }
+
+  /* ===== OVERLAY (подложка на весь экран, по умолчанию скрыта) ===== */
+  .cef-overlay{
+    position:fixed;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: rgba(0,0,0,0);
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+    transition: opacity .15s ease, background .15s ease;
+  }
+  .cef-overlay.visible{
+    opacity:1;
+    visibility:visible;
+    pointer-events:auto;
+    background: rgba(0,0,0,.55); /* лёгкое затемнение игры позади окна, можно убрать/сделать 0 */
+  }
+
+  /* ===== САМО ОКНО (то, что раньше было body) - теперь центрируется ===== */
+  .window{
+    width:1031px;
+    height:680px;
+    max-width:94vw;
+    max-height:94vh;
+    display:flex;
+    background: var(--bg);
+    border-radius:16px;
+    overflow:hidden;
+    border:1px solid var(--border);
+    box-shadow: 0 24px 70px rgba(0,0,0,.65);
+    transform: scale(.96);
+    transition: transform .15s ease;
+  }
+  .cef-overlay.visible .window{ transform: scale(1); }
 
   /* ===== SIDEBAR ===== */
   .sidebar{
@@ -39,6 +77,7 @@
     display:flex;
     flex-direction:column;
     padding: 22px 16px;
+    height:100%; /* теперь растягивается на всю высоту .window, не обрывается */
   }
   .brand{
     display:flex;
@@ -95,8 +134,8 @@
     border-bottom: 1px solid var(--border);
     display:flex;
     align-items:center;
-    justify-content:flex-end;
-    padding: 0 28px;
+    justify-content:space-between;
+    padding: 0 20px 0 28px;
   }
   .user-chip{
     display:flex;
@@ -116,6 +155,20 @@
     font-size: 14.5px;
     font-weight: 600;
   }
+  .close-btn{
+    width:34px; height:34px;
+    border-radius:9px;
+    border:1px solid var(--border);
+    background:#202020;
+    color:#bdbdbd;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    font-size:16px;
+    user-select:none;
+  }
+  .close-btn:hover{ background:#2a2a2a; color:#fff; }
 
   .content{
     flex:1;
@@ -154,6 +207,19 @@
     color: var(--text-dim);
   }
   .next-refresh b{ color:#ddd; }
+
+  .not-courier-banner{
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #2a1716;
+    border: 1px solid #4a241f;
+    color: #e08a84;
+    font-size: 13px;
+    font-weight: 600;
+    display:none;
+  }
+  .not-courier-banner.visible{ display:block; }
 
   .orders{
     display:flex;
@@ -212,11 +278,6 @@
     font-size: 19px;
     font-weight: 700;
   }
-  .order-time{
-    font-size: 12.5px;
-    color: var(--text-dim);
-    margin-top: 2px;
-  }
 
   .order-action{
     margin-top: 14px;
@@ -242,11 +303,6 @@
     background: #262626;
     color: #7a7a7a;
   }
-  .order-action.mine{
-    background: var(--red);
-    color: #fff;
-  }
-  .order-action.mine:hover{ background:#b8241a; }
 
   .busy-tag{
     margin-top: 14px;
@@ -259,6 +315,18 @@
     background: #2a1716;
     color: #e08a84;
     border: 1px solid #4a241f;
+  }
+  .mine-tag{
+    margin-top: 14px;
+    width:100%;
+    padding: 10px;
+    border-radius: 9px;
+    text-align:center;
+    font-size: 13px;
+    font-weight: 600;
+    background: #1b2a1d;
+    color: #8fe0a8;
+    border: 1px solid #244a2b;
   }
 
   .empty-orders{
@@ -319,92 +387,101 @@
 </head>
 <body>
 
-  <!-- SIDEBAR -->
-  <div class="sidebar">
-    <div class="brand">
-      <svg class="brand-logo" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="mArch" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#ffd43b"/>
-            <stop offset="100%" stop-color="#ffb703"/>
-          </linearGradient>
-        </defs>
-        <path d="M34 178
-                 C34 120 36 60 46 34
-                 C52 18 62 18 66 34
-                 C72 56 74 92 78 110
-                 C82 92 90 46 97 30
-                 C100 22 100 22 103 30
-                 C110 46 118 92 122 110
-                 C126 92 128 56 134 34
-                 C138 18 148 18 154 34
-                 C164 60 166 120 166 178
-                 L146 178
-                 C146 140 145 90 140 64
-                 C136 80 128 118 122 136
-                 C119 145 101 145 98 136
-                 C93 120 88 94 85 78
-                 C82 94 77 120 72 136
-                 C69 145 51 145 48 136
-                 C42 118 34 80 30 64
-                 C25 90 24 140 24 178 Z"
-              fill="url(#mArch)"/>
-      </svg>
-      <div class="brand-name">McDonald's</div>
-    </div>
+  <!-- OVERLAY: по умолчанию невидим, появляется только по событию courier:show -->
+  <div class="cef-overlay" id="cefOverlay">
+    <div class="window">
 
-    <nav class="nav">
-      <div class="nav-item active" data-page="orders">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0Z"/><path d="M15 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0Z"/><path d="M5 17H3v-5l2-5h9l4 5h2v5h-2"/><path d="M9 7V5h4v2"/></svg>
-        <span>Заказы</span>
-      </div>
-      <div class="nav-item" data-page="stats">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="4" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="20" y1="20" x2="20" y2="14"/></svg>
-        <span>Статистика</span>
-      </div>
-    </nav>
-
-    <div class="sidebar-spacer"></div>
-  </div>
-
-  <!-- MAIN -->
-  <div class="main">
-    <div class="topbar">
-      <div class="user-chip">
-        <div class="avatar">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg>
+      <!-- SIDEBAR -->
+      <div class="sidebar">
+        <div class="brand">
+          <svg class="brand-logo" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="mArch" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffd43b"/>
+                <stop offset="100%" stop-color="#ffb703"/>
+              </linearGradient>
+            </defs>
+            <path d="M34 178
+                     C34 120 36 60 46 34
+                     C52 18 62 18 66 34
+                     C72 56 74 92 78 110
+                     C82 92 90 46 97 30
+                     C100 22 100 22 103 30
+                     C110 46 118 92 122 110
+                     C126 92 128 56 134 34
+                     C138 18 148 18 154 34
+                     C164 60 166 120 166 178
+                     L146 178
+                     C146 140 145 90 140 64
+                     C136 80 128 118 122 136
+                     C119 145 101 145 98 136
+                     C93 120 88 94 85 78
+                     C82 94 77 120 72 136
+                     C69 145 51 145 48 136
+                     C42 118 34 80 30 64
+                     C25 90 24 140 24 178 Z"
+                  fill="url(#mArch)"/>
+          </svg>
+          <div class="brand-name">McDonald's</div>
         </div>
-        <div class="user-name" id="playerName">John_Doe</div>
+
+        <nav class="nav">
+          <div class="nav-item active" data-page="orders">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0Z"/><path d="M15 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0Z"/><path d="M5 17H3v-5l2-5h9l4 5h2v5h-2"/><path d="M9 7V5h4v2"/></svg>
+            <span>Заказы</span>
+          </div>
+          <div class="nav-item" data-page="stats">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="4" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="20" y1="20" x2="20" y2="14"/></svg>
+            <span>Статистика</span>
+          </div>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
       </div>
-    </div>
 
-    <div class="content">
-
-      <!-- ORDERS PAGE -->
-      <div class="page visible" id="page-orders">
-        <div class="panel">
-          <div class="panel-head">
-            <div>
-              <div class="panel-title">Доступные заказы</div>
-              <div class="panel-sub">Список обновляется автоматически</div>
+      <!-- MAIN -->
+      <div class="main">
+        <div class="topbar">
+          <div class="user-chip">
+            <div class="avatar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg>
             </div>
-            <div class="next-refresh">Обновление через <b id="refreshCountdown">5:00</b></div>
+            <div class="user-name" id="playerName">John_Doe</div>
           </div>
-          <div class="orders" id="ordersList"></div>
+          <div class="close-btn" id="closeBtn" title="Закрыть (Esc)">✕</div>
         </div>
-      </div>
 
-      <!-- STATS PAGE -->
-      <div class="page" id="page-stats">
-        <div class="panel">
-          <div class="panel-head">
-            <div class="panel-title">Статистика</div>
+        <div class="content">
+
+          <!-- ORDERS PAGE -->
+          <div class="page visible" id="page-orders">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <div class="panel-title">Доступные заказы</div>
+                  <div class="panel-sub">Список обновляется автоматически</div>
+                </div>
+                <div class="next-refresh">Обновление через <b id="refreshCountdown">5:00</b></div>
+              </div>
+              <div class="not-courier-banner" id="notCourierBanner">Вы не устроены курьером! Сначала наденьте форму на точке работы.</div>
+              <div class="orders" id="ordersList"></div>
+            </div>
           </div>
-          <div id="statsContent" class="stats-empty">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="4" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="20" y1="20" x2="20" y2="14"/></svg>
-            <div class="stats-empty-title">Пока тут нет статистики</div>
-            <div class="stats-empty-sub">Доставленные заказы будут появляться здесь</div>
+
+          <!-- STATS PAGE -->
+          <div class="page" id="page-stats">
+            <div class="panel">
+              <div class="panel-head">
+                <div class="panel-title">Статистика</div>
+              </div>
+              <div id="statsContent" class="stats-empty">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="4" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="20" y1="20" x2="20" y2="14"/></svg>
+                <div class="stats-empty-title">Пока тут нет статистики</div>
+                <div class="stats-empty-sub">Доставленные заказы будут появляться здесь (за эту сессию)</div>
+              </div>
+            </div>
           </div>
+
         </div>
       </div>
 
@@ -413,26 +490,50 @@
 
 <script>
 /* =========================================================================
-   ДАННЫЕ ЗАКАЗОВ
-   Каждый заказ: { id, icon, restaurant, address, price, time, status }
-   status: "available" | "mine" | "busy"
-   takenBy: ник игрока, который взял заказ (для статуса "busy")
+   МОСТ CEF <-> PAWN (samp-cef: cef.on / cef.emit)
+   Если страница открыта не внутри игры (например, для теста в обычном
+   браузере), глобального объекта "cef" не будет - делаем safe-shim,
+   чтобы страница не падала с ошибкой и её можно было смотреть отдельно.
    ========================================================================= */
+const hasCefBridge = (typeof cef !== 'undefined');
 
-let orders = [
-  { id: 8934, icon: "🍔", restaurant: "McDonald's", address: "ул. Ленина, 42",    price: 450, time: "6 мин",  status: "available", takenBy: null },
-  { id: 8933, icon: "🥤", restaurant: "McDonald's", address: "ул. Советская, 17", price: 380, time: "7 мин",  status: "available", takenBy: null },
-  { id: 8932, icon: "🍟", restaurant: "McDonald's", address: "ул. Победы, 5",     price: 320, time: "8 мин",  status: "available", takenBy: null },
-];
+function cefOn(event, cb){
+  if(hasCefBridge){
+    cef.on(event, cb);
+  } else {
+    // для отладки в обычном браузере: window.postMessage({type:event, args:[...]})
+    window.addEventListener('message', function(e){
+      if(e.data && e.data.type === event) cb.apply(null, e.data.args || []);
+    });
+  }
+}
 
-let completedOrders = []; // сюда попадают доставленные заказы для статистики
+function cefEmit(event, ...args){
+  if(hasCefBridge){
+    cef.emit(event, ...args);
+  } else {
+    console.log('[dev-mode emit]', event, args);
+  }
+}
 
-const REFRESH_INTERVAL_MS = 5 * 60 * 1000; // 5 минут
+/* =========================================================================
+   СОСТОЯНИЕ
+   ========================================================================= */
+let orders = [];          // актуальный список от сервера: {slot,address,price,status,takenBy}
+let isCourier = false;
+let isVisible = false;
+let currentOrder = null;  // последний взятый заказ (для статистики при доставке)
+let completedOrders = []; // статистика за сессию (локально, сервер этого не хранит)
+
+const REFRESH_INTERVAL_MS = 5 * 60 * 1000; // 5 минут - чисто визуальный таймер
 let refreshTimer = REFRESH_INTERVAL_MS;
+let refreshIntervalHandle = null; // запускается ТОЛЬКО когда меню открыто
 
+const overlayEl = document.getElementById('cefOverlay');
 const ordersListEl = document.getElementById('ordersList');
 const refreshCountdownEl = document.getElementById('refreshCountdown');
 const statsContentEl = document.getElementById('statsContent');
+const notCourierBannerEl = document.getElementById('notCourierBanner');
 
 function formatCountdown(ms){
   const totalSec = Math.max(0, Math.ceil(ms / 1000));
@@ -441,37 +542,101 @@ function formatCountdown(ms){
   return m + ":" + String(s).padStart(2, "0");
 }
 
+/* =========================================================================
+   ПОКАЗ / СКРЫТИЕ МЕНЮ (главный фикс)
+   Меню по умолчанию СКРЫТО. Показывается только когда сервер явно
+   прислал событие "courier:show" (ровно в тот момент, когда Pawn
+   вызывает Courier_ShowOrdersTerminal). Это убирает баг "показывается
+   сразу после старта игры".
+   ========================================================================= */
+function showMenu(){
+  if(isVisible) return;
+  isVisible = true;
+  overlayEl.classList.add('visible');
+
+  // запрашиваем свежее состояние только в момент открытия - не держим
+  // это в фоне постоянно, экономим ресурсы, пока меню закрыто
+  cefEmit('courier:requestState');
+
+  startRefreshTicker();
+}
+
+function hideMenu(notifyServer){
+  if(!isVisible) return;
+  isVisible = false;
+  overlayEl.classList.remove('visible');
+  stopRefreshTicker();
+
+  if(notifyServer !== false){
+    cefEmit('courier:close'); // сервер снимет фокус с браузера (cef_focus_browser ... false)
+  }
+}
+
+function startRefreshTicker(){
+  if(refreshIntervalHandle) return;
+  refreshTimer = REFRESH_INTERVAL_MS;
+  refreshCountdownEl.textContent = formatCountdown(refreshTimer);
+  refreshIntervalHandle = setInterval(function(){
+    refreshTimer -= 1000;
+    if(refreshTimer <= 0) refreshTimer = REFRESH_INTERVAL_MS;
+    refreshCountdownEl.textContent = formatCountdown(refreshTimer);
+  }, 1000);
+}
+
+function stopRefreshTicker(){
+  if(refreshIntervalHandle){
+    clearInterval(refreshIntervalHandle);
+    refreshIntervalHandle = null;
+  }
+}
+
+/* Закрытие по ESC (п.2 запроса) */
+window.addEventListener('keydown', function(e){
+  if(e.key === 'Escape' && isVisible){
+    hideMenu();
+  }
+});
+
+/* Закрытие кнопкой-крестиком */
+document.getElementById('closeBtn').addEventListener('click', function(){
+  hideMenu();
+});
+
+/* =========================================================================
+   РЕНДЕР ЗАКАЗОВ (формат реально приходит от Pawn как:
+   {"slot":N,"address":"...","price":N,"status":"free|mine|busy","takenBy":"..."})
+   ========================================================================= */
 function renderOrders(){
-  if(orders.length === 0){
+  notCourierBannerEl.classList.toggle('visible', !isCourier);
+
+  if(!orders.length){
     ordersListEl.innerHTML = '<div class="empty-orders">Сейчас нет доступных заказов</div>';
     return;
   }
 
   ordersListEl.innerHTML = orders.map((o, idx) => {
-    const isFeatured = idx === 0;
+    const isFeatured = idx === 0 && o.status === 'free';
     const cardClasses = "order-card" + (isFeatured ? " featured" : "") + (o.status === "busy" ? " busy" : "");
 
     let actionHtml = "";
-    if(o.status === "available"){
-      actionHtml = `<button class="order-action ${isFeatured ? 'primary' : ''}" onclick="takeOrder(${o.id})">Принять заказ</button>`;
+    if(o.status === "free"){
+      actionHtml = `<button class="order-action ${isFeatured ? 'primary' : ''}" ${isCourier ? '' : 'disabled'} onclick="takeOrder(${o.slot})">Принять заказ</button>`;
     } else if(o.status === "mine"){
-      actionHtml = `<button class="order-action mine" onclick="completeOrder(${o.id})">Завершить доставку</button>`;
+      actionHtml = `<div class="mine-tag">Заказ у вас — везите на точку доставки</div>`;
     } else if(o.status === "busy"){
-      actionHtml = `<div class="busy-tag">Заказ в процессе доставки другим игроком${o.takenBy ? " (" + o.takenBy + ")" : ""}</div>`;
+      actionHtml = `<div class="busy-tag">В процессе доставки другим курьером${o.takenBy ? " (" + o.takenBy + ")" : ""}</div>`;
     }
 
     return `
-      <div class="${cardClasses}" data-order-id="${o.id}">
+      <div class="${cardClasses}" data-slot="${o.slot}">
         <div class="order-top">
-          <div class="order-icon">${o.icon}</div>
+          <div class="order-icon">🍔</div>
           <div class="order-info">
-            <div class="order-id">Заказ №${o.id}</div>
-            <div class="order-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 21c-4-4-7-7.5-7-11a7 7 0 0 1 14 0c0 3.5-3 7-7 11Z"/></svg> ${o.restaurant}</div>
+            <div class="order-id">Заказ №${o.slot}</div>
             <div class="order-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 21c-4-4-7-7.5-7-11a7 7 0 0 1 14 0c0 3.5-3 7-7 11Z"/></svg> ${o.address}</div>
           </div>
           <div class="order-price-wrap">
-            <div class="order-price">${o.price} ₽</div>
-            <div class="order-time">≈ ${o.time}</div>
+            <div class="order-price">${o.price} $</div>
           </div>
         </div>
         ${actionHtml}
@@ -486,7 +651,7 @@ function renderStats(){
     statsContentEl.innerHTML = `
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="4" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="20" y1="20" x2="20" y2="14"/></svg>
       <div class="stats-empty-title">Пока тут нет статистики</div>
-      <div class="stats-empty-sub">Доставленные заказы будут появляться здесь</div>
+      <div class="stats-empty-sub">Доставленные заказы будут появляться здесь (за эту сессию)</div>
     `;
     return;
   }
@@ -495,64 +660,71 @@ function renderStats(){
   statsContentEl.innerHTML = completedOrders.map(o => `
     <div class="stats-row">
       <div class="stats-row-left">
-        <div class="stats-row-id">Заказ №${o.id}</div>
-        <div class="stats-row-sub">${o.address}</div>
+        <div class="stats-row-id">${o.address || "Заказ доставлен"}</div>
+        <div class="stats-row-sub">${o.time}</div>
       </div>
-      <div class="stats-row-price">+${o.price} ₽</div>
+      <div class="stats-row-price">+${o.price} $</div>
     </div>
   `).join("");
 }
 
-/* ===== ДЕЙСТВИЯ С ЗАКАЗАМИ (вызываются из UI, дергай отсюда свой CEF-мост) ===== */
-
-function takeOrder(orderId){
-  const order = orders.find(o => o.id === orderId);
-  if(!order || order.status !== "available") return;
-
-  order.status = "mine";
-
-  // Сюда вставляешь вызов на сервер SAMP, например:
-  // SendAsyncData("courier:takeOrder", orderId);
-
-  renderOrders();
+/* =========================================================================
+   ДЕЙСТВИЯ ИГРОКА -> СЕРВЕР
+   ========================================================================= */
+function takeOrder(slot){
+  if(!isCourier) return;
+  cefEmit('courier:take', String(slot)); // Pawn делает sscanf(argument, "i", slot)
 }
 
-function completeOrder(orderId){
-  const idx = orders.findIndex(o => o.id === orderId);
-  if(idx === -1) return;
+/* =========================================================================
+   СОБЫТИЯ СЕРВЕР -> CEF (ровно те события, что шлёт mcdonalds_courier.inc)
+   ========================================================================= */
 
-  const order = orders[idx];
-  completedOrders.unshift(order);
-  orders.splice(idx, 1);
+// Сервер явно попросил открыть терминал (Courier_ShowOrdersTerminal)
+cefOn('courier:show', function(){
+  showMenu();
+});
 
-  // Сюда вставляешь вызов на сервер SAMP, например:
-  // SendAsyncData("courier:completeOrder", orderId);
+// Полное состояние пула заказов: {"orders":[...],"isCourier":bool}
+cefOn('courier:state', function(json){
+  try{
+    const data = JSON.parse(json);
+    orders = data.orders || [];
+    isCourier = !!data.isCourier;
+    renderOrders();
+  }catch(e){ console.error('courier:state parse error', e); }
+});
 
-  renderOrders();
-  renderStats();
-}
+// Игрок (этот же клиент) успешно взял заказ: {"slot":N,"address":"...","price":N}
+cefOn('courier:orderTaken', function(json){
+  try{
+    currentOrder = JSON.parse(json);
+  }catch(e){ console.error('courier:orderTaken parse error', e); }
+});
 
-/* Вызывается, когда СЕРВЕР сообщает, что заказ забрал другой игрок */
-function markOrderBusy(orderId, takenByName){
-  const order = orders.find(o => o.id === orderId);
-  if(!order) return;
-  order.status = "busy";
-  order.takenBy = takenByName || null;
-  renderOrders();
-}
+// Заказ доставлен: {"success":true,"price":N}
+cefOn('courier:delivered', function(json){
+  try{
+    const data = JSON.parse(json);
+    completedOrders.unshift({
+      address: currentOrder ? currentOrder.address : null,
+      price: data.price,
+      time: new Date().toLocaleTimeString()
+    });
+    currentOrder = null;
+    renderStats();
+  }catch(e){ console.error('courier:delivered parse error', e); }
+});
 
-/* Полная замена списка заказов с сервера (например, при обновлении раз в 5 минут) */
-function setOrders(newOrders){
-  orders = newOrders;
-  renderOrders();
-}
+// Текстовая ошибка от сервера
+cefOn('courier:error', function(message){
+  // можно заменить на красивый toast, пока просто выводим в консоль
+  console.warn('[courier] error:', message);
+});
 
-function setPlayerName(name){
-  document.getElementById('playerName').textContent = name;
-}
-
-/* ===== НАВИГАЦИЯ ===== */
-
+/* =========================================================================
+   НАВИГАЦИЯ ПО ВКЛАДКАМ
+   ========================================================================= */
 document.querySelectorAll('.nav-item').forEach(item => {
   item.addEventListener('click', () => {
     document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
@@ -564,48 +736,11 @@ document.querySelectorAll('.nav-item').forEach(item => {
   });
 });
 
-/* ===== АВТООБНОВЛЕНИЕ СПИСКА КАЖДЫЕ 5 МИНУТ ===== */
-
-function tickRefresh(){
-  refreshTimer -= 1000;
-  if(refreshTimer <= 0){
-    refreshTimer = REFRESH_INTERVAL_MS;
-    // Сюда вставляешь запрос нового списка заказов с сервера, например:
-    // SendAsyncData("courier:requestOrders");
-    // Пока запрос не настроен — просто сбрасываем таймер, список обновит сервер через setOrders()
-  }
-  refreshCountdownEl.textContent = formatCountdown(refreshTimer);
-}
-setInterval(tickRefresh, 1000);
-
-/* ===== ПРИЁМ СООБЩЕНИЙ ИЗ КЛИЕНТА SAMP (CEF мост) =====
-   Пример вызова с твоей стороны:
-     window.postMessage({type: "setPlayerName", name: "Nick_Surname"})
-     window.postMessage({type: "setOrders", orders: [...]})
-     window.postMessage({type: "orderTaken", orderId: 8934, takenBy: "Someone_Else"})
-     window.postMessage({type: "orderReleased", orderId: 8934})
-*/
-window.addEventListener('message', function(e){
-  const data = e.data;
-  if(!data || !data.type) return;
-
-  if(data.type === 'setPlayerName'){
-    setPlayerName(data.name);
-  }
-  if(data.type === 'setOrders'){
-    setOrders(data.orders);
-  }
-  if(data.type === 'orderTaken'){
-    markOrderBusy(data.orderId, data.takenBy);
-  }
-  if(data.type === 'orderReleased'){
-    const order = orders.find(o => o.id === data.orderId);
-    if(order){ order.status = "available"; order.takenBy = null; renderOrders(); }
-  }
-});
-
-/* ===== ИНИЦИАЛИЗАЦИЯ ===== */
-renderOrders();
+/* =========================================================================
+   ИНИЦИАЛИЗАЦИЯ (ЛЁГКАЯ - НИЧЕГО ТЯЖЁЛОГО ДО ПОКАЗА МЕНЮ)
+   Никаких setInterval/запросов не стартует, пока courier:show не придёт.
+   ========================================================================= */
+renderOrders(); // просто отрисует "нет заказов", никаких таймеров/сетевых вызовов
 renderStats();
 </script>
 </body>
